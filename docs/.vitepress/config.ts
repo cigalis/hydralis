@@ -1,0 +1,23 @@
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  title: 'Hydralis',
+  description: 'Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs',
+  base: '/hydralis/',
+  cleanUrls: true,
+  themeConfig: {
+    nav: [{ text: 'Guide', link: '/guide/getting-started' }],
+    sidebar: [
+      {
+        text: 'Guide',
+        items: [{ text: 'Getting started', link: '/guide/getting-started' }],
+      },
+      {
+        text: 'Reference',
+        items: [{ text: 'API Platform 5 cheat sheet', link: '/guide/api-platform' }],
+      },
+    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/cigalis/hydralis' }],
+    search: { provider: 'local' },
+  },
+})
