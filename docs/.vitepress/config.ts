@@ -19,6 +19,7 @@ export default defineConfig({
           { text: 'Errors', link: '/guide/errors' },
           { text: 'Validation', link: '/guide/validation' },
           { text: 'Uploads', link: '/guide/uploads' },
+          { text: 'Testing', link: '/guide/testing' },
           { text: 'Transports', link: '/guide/transports' },
           { text: 'Code generation', link: '/guide/codegen' },
           { text: 'TanStack Query', link: '/guide/tanstack' },
