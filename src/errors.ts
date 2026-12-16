@@ -1,3 +1,5 @@
+import { unprefix } from './unprefix'
+
 /** RFC 7807 problem details, as API Platform sends them (prefixes removed). */
 export interface ProblemDetails {
   '@id'?: string
@@ -98,13 +100,6 @@ export class TimeoutError extends HydralisError {
 /** A JSON-LD-only feature (IRIs, cursor pagination...) was used with the plain `json` format. */
 export class UnsupportedInFormatError extends HydralisError {
   override name = 'UnsupportedInFormatError'
-}
-
-function unprefix(value: object): Record<string, unknown> {
-  const out: Record<string, unknown> = {}
-  for (const [key, v] of Object.entries(value))
-    out[key.startsWith('hydra:') ? key.slice(6) : key] = v
-  return out
 }
 
 function toProblem(body: unknown): ProblemDetails | undefined {

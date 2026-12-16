@@ -1,4 +1,5 @@
 import { UnsupportedInFormatError } from './errors'
+import { unprefix } from './unprefix'
 
 declare const iriTarget: unique symbol
 
@@ -60,14 +61,6 @@ export interface Collection<T> {
 
 const HYDRA_KEYS = ['member', 'totalItems', 'view', 'search'] as const
 
-function unprefix<T extends Record<string, unknown>>(value: T): T {
-  const out: Record<string, unknown> = {}
-  for (const [key, v] of Object.entries(value)) {
-    out[key.startsWith('hydra:') ? key.slice(6) : key] = v
-  }
-  return out as T
-}
-
 /**
  * Normalizes a collection payload: accepts `hydra:`-prefixed or unprefixed keys,
  * and plain JSON arrays (`json` format), and returns unprefixed keys.
@@ -87,10 +80,9 @@ export function toCollection<T>(payload: unknown): Collection<T> {
     }
   }
   if (!Array.isArray(out['member'])) throw new TypeError('Expected a collection payload')
-  if (out['view'] && typeof out['view'] === 'object')
-    out['view'] = unprefix(out['view'] as Record<string, unknown>)
+  if (out['view'] && typeof out['view'] === 'object') out['view'] = unprefix(out['view'])
   if (out['search'] && typeof out['search'] === 'object') {
-    const search = unprefix(out['search'] as Record<string, unknown>)
+    const search = unprefix(out['search'])
     if (Array.isArray(search['mapping'])) {
       search['mapping'] = search['mapping'].map((m) =>
         m && typeof m === 'object' ? unprefix(m as Record<string, unknown>) : m,
