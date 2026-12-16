@@ -58,5 +58,8 @@ Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/
   - `pnpm typecheck`: `tsc --noEmit`
   - `pnpm test`: Vitest
   - `pnpm build`: tsdown, which also runs publint and attw (`esm-only`)
+  - `pnpm test:integration`: Vitest against the Docker demo API in `tests/api/` (see its README)
+  - `pnpm api:export`: refresh the golden fixtures in `tests/fixtures/api/` from the running demo API
 - Run `fmt:check`, `lint`, `typecheck`, `test` and `build` before opening a PR; CI runs the same.
+- `pnpm test` must never need Docker: integration tests live in `tests/integration/` only.
 - Library code under `src/` must stay runtime-neutral: no Node built-ins (`node:*`) outside the codegen CLI entry.

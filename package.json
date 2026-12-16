@@ -29,7 +29,9 @@
     "lint": "oxlint --type-aware",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "api:export": "tests/api/export-fixtures.sh"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",

@@ -1,0 +1,29 @@
+name: hydralis-demo-api
+
+services:
+  php:
+    build: .
+    ports:
+      - '8080:8080'
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      # Presigned URLs are signed for this host, so it must be the one the test runner reaches.
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  minio:
+    # MinIO no longer publishes community images on Docker Hub; Chainguard builds it from source.
+    image: cgr.dev/chainguard/minio:latest
+    command: server /data
+    ports:
+      - '9000:9000'
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 2s
+      timeout: 5s
+      retries: 30

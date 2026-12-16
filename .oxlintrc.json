@@ -8,5 +8,5 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["dist/**", "tests/fixtures/**"]
+  "ignorePatterns": ["dist/**", "tests/fixtures/**", "tests/api/**"]
 }

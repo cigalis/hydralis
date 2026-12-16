@@ -168,7 +168,9 @@ These come from API Platform core v5.0.14 source and tests.
 ### 4. `test: add an API Platform 5 demo app for integration tests`
 
 - `tests/api/`: Symfony + API Platform **5.0.x**, pinned by a committed `composer.lock`.
-- Docker Compose: PHP, a database, and MinIO with a public endpoint reachable from the test runner, because presigned URLs are signed for one host.
+- Docker Compose: PHP and MinIO with a public endpoint reachable from the test runner, because presigned URLs are signed for one host. The database is SQLite inside the PHP container, so there is no database service.
+- MinIO no longer publishes community images on Docker Hub, so the compose file uses `cgr.dev/chainguard/minio`.
+- API Platform has no multipart decoder: the app adds a small one, as API Platform's upload docs suggest. VichUploader 3.0 works with Symfony 8.2 once its Twig integration is turned off.
 - Resources must cover:
   - relations: IRI and embedded
   - nullable fields, enums and dates
