@@ -7,29 +7,29 @@ All decisions below were approved by the maintainer on 2026-12-16.
 
 ## Decisions
 
-| Topic | Decision | Status |
-|---|---|---|
-| Runtimes | Browsers and server runtimes (Node, Deno, Bun, SSR frameworks). A CI smoke test covers each. | ✅ |
-| Language target | ES2022, ESM only. | ✅ |
-| Node | `engines: ">=26"` (current Active LTS, supported until 2029-04-30). CI and publishing use Node 26. Browsers are unaffected: the build targets ES2022. | ✅ |
-| API target | API Platform 5.x. Formats: JSON-LD/Hydra first, plain JSON second (see limits below). | ✅ |
-| Plain JSON limits | In `json` format, API Platform returns items without `@id` and collections as bare arrays, with no total and no links. So in `json` mode: there are no IRIs (use ids and path templates), page pagination guesses the end (a page shorter than `itemsPerPage`), and cursor pagination is not available. IRI-based features fail with a typed error instead of misbehaving. | ✅ |
-| Package layout | One package with subpath exports (`/axios`, `/ky`, `/ofetch`, `/tanstack`, `/testing`). Third-party libraries are optional peer dependencies. The codegen CLI is a separate Node-only entry that the main export never imports. | ✅ |
-| Framework adapters | None in v0. Everything is framework-agnostic. | ✅ |
-| Mercure | Out of scope for now. | ✅ |
-| Runtime discovery | None. "Discovery" happens at codegen time only. | ✅ |
-| Package manager | pnpm 12, pinned to an exact version (`packageManager: "pnpm@12.29.0"`). Root package = library; `docs/` = workspace package. | ✅ |
-| Build | tsdown (`platform: 'neutral'`, `target: 'es2022'`, `dts`, generated `exports`, built-in publint + attw `esm-only`). | ✅ |
-| Lint / format | oxlint (type-aware, with `oxlint-tsgolint`) + oxfmt. Exact versions are pinned, because oxfmt is beta and tsdown is pre-1.0. | ✅ |
-| Tests | Vitest. Integration tests run against a demo API Platform 5 app in `tests/api/`. | ✅ |
-| Releases | release-please (`googleapis/release-please-action@v5`), tags `vX.Y.Z`. | ✅ |
-| Versioning | Stay on `0.x` with `bump-minor-pre-major: true`, so `!` bumps Y. From `1.0.0`, standard semver applies (breaking → X). release-please has no "breaking → minor" option after 1.0, and doing it would push breaking changes to users on `^1.x`. | ✅ |
-| `feat` on 0.x | `bump-patch-for-minor-pre-major: true`: `feat` bumps Z and `!` bumps Y. Without it, `feat` and `!` both bump Y. | ✅ |
-| Publishing | npm trusted publishing (OIDC) from GitHub Actions, with provenance. | ✅ |
-| Type generation | In-house `hydralis generate`: shapes from the OpenAPI 3.2 export, relation targets from Hydra `docs.jsonld`. | ✅ |
-| Filters | Generated filter types use the **exact OpenAPI parameter names** (`'order[title]'`, `'price[gt]'`, `'tags[]'`). A typed builder on top produces those keys. The filter catalogue is not hard-coded. | ✅ |
-| `Item<T>` shape | Keep the wire shape: `Item<T> = T & { '@id': Iri<T>; '@type': string; '@context'?: ... }`. No conversion at runtime. | ✅ |
-| Docs | VitePress site in `docs/`, set up early. Every feature PR updates it. | ✅ |
+| Topic              | Decision                                                                                                                                                                                                                                                                                                                                                                   | Status |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Runtimes           | Browsers and server runtimes (Node, Deno, Bun, SSR frameworks). A CI smoke test covers each.                                                                                                                                                                                                                                                                               | ✅     |
+| Language target    | ES2022, ESM only.                                                                                                                                                                                                                                                                                                                                                          | ✅     |
+| Node               | `engines: ">=26"` (current Active LTS, supported until 2029-04-30). CI and publishing use Node 26. Browsers are unaffected: the build targets ES2022.                                                                                                                                                                                                                      | ✅     |
+| API target         | API Platform 5.x. Formats: JSON-LD/Hydra first, plain JSON second (see limits below).                                                                                                                                                                                                                                                                                      | ✅     |
+| Plain JSON limits  | In `json` format, API Platform returns items without `@id` and collections as bare arrays, with no total and no links. So in `json` mode: there are no IRIs (use ids and path templates), page pagination guesses the end (a page shorter than `itemsPerPage`), and cursor pagination is not available. IRI-based features fail with a typed error instead of misbehaving. | ✅     |
+| Package layout     | One package with subpath exports (`/axios`, `/ky`, `/ofetch`, `/tanstack`, `/testing`). Third-party libraries are optional peer dependencies. The codegen CLI is a separate Node-only entry that the main export never imports.                                                                                                                                            | ✅     |
+| Framework adapters | None in v0. Everything is framework-agnostic.                                                                                                                                                                                                                                                                                                                              | ✅     |
+| Mercure            | Out of scope for now.                                                                                                                                                                                                                                                                                                                                                      | ✅     |
+| Runtime discovery  | None. "Discovery" happens at codegen time only.                                                                                                                                                                                                                                                                                                                            | ✅     |
+| Package manager    | pnpm 12, pinned to an exact version (`packageManager: "pnpm@12.29.0"`). Root package = library; `docs/` = workspace package.                                                                                                                                                                                                                                               | ✅     |
+| Build              | tsdown (`platform: 'neutral'`, `target: 'es2022'`, `dts`, generated `exports`, built-in publint + attw `esm-only`).                                                                                                                                                                                                                                                        | ✅     |
+| Lint / format      | oxlint (type-aware, with `oxlint-tsgolint`) + oxfmt. Exact versions are pinned, because oxfmt is beta and tsdown is pre-1.0.                                                                                                                                                                                                                                               | ✅     |
+| Tests              | Vitest. Integration tests run against a demo API Platform 5 app in `tests/api/`.                                                                                                                                                                                                                                                                                           | ✅     |
+| Releases           | release-please (`googleapis/release-please-action@v5`), tags `vX.Y.Z`.                                                                                                                                                                                                                                                                                                     | ✅     |
+| Versioning         | Stay on `0.x` with `bump-minor-pre-major: true`, so `!` bumps Y. From `1.0.0`, standard semver applies (breaking → X). release-please has no "breaking → minor" option after 1.0, and doing it would push breaking changes to users on `^1.x`.                                                                                                                             | ✅     |
+| `feat` on 0.x      | `bump-patch-for-minor-pre-major: true`: `feat` bumps Z and `!` bumps Y. Without it, `feat` and `!` both bump Y.                                                                                                                                                                                                                                                            | ✅     |
+| Publishing         | npm trusted publishing (OIDC) from GitHub Actions, with provenance.                                                                                                                                                                                                                                                                                                        | ✅     |
+| Type generation    | In-house `hydralis generate`: shapes from the OpenAPI 3.2 export, relation targets from Hydra `docs.jsonld`.                                                                                                                                                                                                                                                               | ✅     |
+| Filters            | Generated filter types use the **exact OpenAPI parameter names** (`'order[title]'`, `'price[gt]'`, `'tags[]'`). A typed builder on top produces those keys. The filter catalogue is not hard-coded.                                                                                                                                                                        | ✅     |
+| `Item<T>` shape    | Keep the wire shape: `Item<T> = T & { '@id': Iri<T>; '@type': string; '@context'?: ... }`. No conversion at runtime.                                                                                                                                                                                                                                                       | ✅     |
+| Docs               | VitePress site in `docs/`, set up early. Every feature PR updates it.                                                                                                                                                                                                                                                                                                      | ✅     |
 
 ### Why not `@openapitools/openapi-generator-cli` for types
 
@@ -115,19 +115,20 @@ These come from API Platform core v5.0.14 source and tests.
 ## Steps
 
 ### 0. `chore: set up repository rules`
+
 - `AGENTS.md` and the PR title check workflow.
 - Squash-merge-only on GitHub (done): the commit title is the PR title and the commit body is the PR description. A `BREAKING CHANGE:` footer in the PR description therefore reaches the changelog.
 - This roadmap.
 - Seed fixtures from the public API Platform demo (`tests/fixtures/api-platform-demo/`).
 
 ### 1. `build: scaffold the TypeScript toolchain`
+
 - `package.json`:
   - `"type": "module"`
   - `engines`
   - exact `packageManager`
   - `sideEffects: false`
   - `files`, `license`, `repository`
-- `pnpm-workspace.yaml` (root + `docs`).
 - `tsconfig.json`:
   - `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`
   - `verbatimModuleSyntax`
@@ -137,15 +138,17 @@ These come from API Platform core v5.0.14 source and tests.
 - `.oxlintrc.json` (type-aware; `oxlint-tsgolint` dev dependency) and `.oxfmtrc.json` (`sortImports` on).
 - `vitest.config.ts`.
 - Scripts: `build`, `test`, `lint`, `fmt`, `fmt:check`, `typecheck`.
-- CI on Node 26 runs install, `fmt:check`, `lint`, `typecheck`, `test` and `build` (publint + attw). A smoke test imports the built package in a browser (Vitest browser mode), in Deno and in Bun.
+- CI on Node 26 runs install, `fmt:check`, `lint`, `typecheck`, `test` and `build` (publint + attw). A smoke test imports the built package in Node, Deno and Bun.
 - Add a "Tooling" section to `AGENTS.md`: the commands and the Node range.
 
 ### 2. `ci: add release-please and npm publishing`
+
 - `release-please-config.json`:
   - `release-type: node`
   - `bump-minor-pre-major: true`
   - `bump-patch-for-minor-pre-major` as decided
   - `include-component-in-tag: false`
+  - `extra-files: ["src/index.ts"]`, so the `// x-release-please-version` marker keeps `VERSION` in sync
   - changelog sections
 - `.release-please-manifest.json` starting at `0.0.0`.
 - `release.yml`:
@@ -158,11 +161,13 @@ These come from API Platform core v5.0.14 source and tests.
 - Risk: npm's trusted-publishing minimum (npm ≥ 11.5.1) may also apply when pnpm publishes. Fall back to `npm publish` if pnpm's OIDC path fails.
 
 ### 3. `docs: add the VitePress documentation site`
-- A `docs/` workspace with a getting-started page and an API Platform 5 cheat sheet (the facts above).
+
+- `pnpm-workspace.yaml` (root + `docs`), and a `docs/` workspace with a getting-started page and an API Platform 5 cheat sheet (the facts above).
 - Deployed to GitHub Pages by CI. The README links to it.
 - From here on, each feature PR adds or updates its own page.
 
 ### 4. `test: add an API Platform 5 demo app for integration tests`
+
 - `tests/api/`: Symfony + API Platform **5.0.x**, pinned by a committed `composer.lock`.
 - Docker Compose: PHP, a database, and MinIO with a public endpoint reachable from the test runner, because presigned URLs are signed for one host.
 - Resources must cover:
@@ -180,6 +185,7 @@ These come from API Platform core v5.0.14 source and tests.
 - Unit tests elsewhere never need Docker.
 
 ### 5. `feat(core): add JSON-LD types and the resource map contract`
+
 - Types:
   - `Iri<T>`: a branded string
   - `Ref<T> = Iri<T> | Item<T>`
@@ -197,6 +203,7 @@ These come from API Platform core v5.0.14 source and tests.
   The contract is hand-writable. Step 11 only generates values that fit it, so steps 6–10 can type and test against hand-written maps.
 
 ### 6. `feat(core): add typed errors`
+
 - Error classes:
   - `HydralisError` (base)
   - `HttpError` (status, problem details, raw text)
@@ -211,6 +218,7 @@ These come from API Platform core v5.0.14 source and tests.
   - `violationsByField()` handles nested and indexed paths (`items[0].name`).
 
 ### 7. `feat(core): add the client, the fetch transport and interceptors`
+
 - **`Transport` contract**, final from the start so later adapters don't break it:
   - Request: method, URL, headers, body (JSON, `FormData` with no manual `Content-Type`, `Blob`/`File`), `signal`, optional `onUploadProgress`.
   - Response: status, headers, body as JSON, text or empty (204).
@@ -229,8 +237,10 @@ These come from API Platform core v5.0.14 source and tests.
 - **Content negotiation:** `Accept` header per format; `merge-patch+json` for PATCH.
 - **IRIs:** canonical form is path-absolute (`/books/1`). The client resolves IRIs against `baseUrl` for requests and strips the origin for keys.
 - An internal `mockTransport` for unit tests. Step 16 exports it.
+- A browser smoke test (Vitest browser mode) runs the fetch transport in a real browser. It lands here rather than in step 1, because there is no browser-facing code before this step.
 
 ### 8. `feat(core): add resource CRUD`
+
 - `client.resource(map, path)`:
   - `get(iri | id)`: ids use the item path template
   - `list(query?)`
@@ -241,6 +251,7 @@ These come from API Platform core v5.0.14 source and tests.
 - Typed by the `ResourceMap`. Works in `json` mode through ids.
 
 ### 9. `feat(core): add pagination`
+
 - Parameter names are client options, because the server can rename them.
 - **Page-based:** `page`, `itemsPerPage`, `pagination`, `partial`, plus `first`/`last`/`next`/`previous` helpers.
 - **Cursor-based:** follow `view.next`/`view.previous` as opaque IRIs.
@@ -252,12 +263,14 @@ These come from API Platform core v5.0.14 source and tests.
   - `json` mode stops on a short page, and cursor mode throws `UnsupportedInFormatError`
 
 ### 10. `feat(core): add filter serialization and the query builder`
+
 - **Serializer:** turns a flat query object keyed by exact parameter names (`{ 'order[title]': 'asc', 'price[gt]': 10, 'tags[]': ['a', 'b'] }`) into a query string. It handles arrays, dates (ISO), booleans, `between` (`a..b`) and nested `a.b`.
 - **Typed builder** on top, constrained by the resource's filter types, for example `q.order('title', 'asc').gt('price', 10)`. Each call produces those exact keys.
 - **Escape hatch:** raw parameters.
 - **Acceptance:** a round-trip test over every filter parameter in the fixtures' OpenAPI. The builder and the serializer must produce exactly the parameter names the server declares.
 
 ### 11. `feat(codegen): add the hydralis generate CLI`
+
 - **Entry points:** `bin: hydralis`, a Node-only entry that the main bundle cannot reach.
 - **Command:** `hydralis generate --openapi <url|file> --hydra <url|file> --out src/api.gen.ts`.
 - **Pipeline:**
@@ -284,12 +297,14 @@ These come from API Platform core v5.0.14 source and tests.
 - No runtime dependency. Could be split into two PRs: shapes first, then the resource map and filters.
 
 ### 12. `feat(adapters): add axios, ky and ofetch transports`
+
 - Subpaths `@cigalis/hydralis/axios`, `/ky` and `/ofetch`.
 - Each adapter takes the user's own instance, e.g. `axiosTransport(instance)`. Optional peer dependencies.
 - Each adapter implements the full `Transport` contract: error normalization, abort, timeout, and upload progress where the library supports it.
 - A shared contract test suite runs against every transport, including `fetch`.
 
 ### 13. `feat(tanstack): add TanStack Query integration`
+
 - Subpath `@cigalis/hydralis/tanstack`. Type-only import of `@tanstack/query-core`, so no runtime dependency.
 - A query key factory: `[resourcePath, canonicalIri | 'list', normalizedQuery]`.
 - Options builders:
@@ -304,10 +319,12 @@ These come from API Platform core v5.0.14 source and tests.
 - Tested with a real `QueryClient`. In `json` mode, keys use ids.
 
 ### 14. `feat(validation): add optional runtime validation`
+
 - Any [Standard Schema](https://standardschema.dev) validator (Zod, Valibot, ArkType) can be attached per resource. Hydralis depends on none of them.
 - Validates responses, and optionally request bodies. Failures throw a typed error.
 
 ### 15. `feat(upload): add multipart and S3 presigned uploads`
+
 - **Multipart:** a `FormData` builder for VichUploader-style endpoints.
 - **S3 presigned flow:**
   1. Ask the backend for a presigned URL. The endpoint and the response mapping are configurable.
@@ -317,6 +334,7 @@ These come from API Platform core v5.0.14 source and tests.
 - The exact backend contract is defined with the step-4 demo endpoint.
 
 ### 16. `feat(testing): add testing helpers`
+
 - Subpath `@cigalis/hydralis/testing`.
 - Exports `mockTransport` (route handlers).
 - Builders for:
@@ -326,13 +344,13 @@ These come from API Platform core v5.0.14 source and tests.
 
 ### Milestones
 
-| Version | Steps |
-|---|---|
-| 0.1.0 | 1–10: usable core with `fetch` and hand-written types |
-| 0.2.0 | 11: codegen |
-| 0.3.0 | 12–13: transports and TanStack Query |
-| 0.4.0 | 14–16: validation, uploads, testing helpers |
-| 1.0.0 | API frozen after real-world use; standard semver from here |
+| Version | Steps                                                      |
+| ------- | ---------------------------------------------------------- |
+| 0.1.0   | 1–10: usable core with `fetch` and hand-written types      |
+| 0.2.0   | 11: codegen                                                |
+| 0.3.0   | 12–13: transports and TanStack Query                       |
+| 0.4.0   | 14–16: validation, uploads, testing helpers                |
+| 1.0.0   | API frozen after real-world use; standard semver from here |
 
 ## Later (not planned)
 
