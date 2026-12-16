@@ -20,7 +20,7 @@ Blobs and Files are sent as files, arrays as `key[]`, nested objects as
 API Platform 5 has no multipart decoder: the API needs one (see the demo API in
 `tests/api/src/Serializer/`).
 
-## Presigned uploads (S3, MinIO, R2)
+## Presigned uploads (S3, Garage, R2)
 
 The browser sends the file straight to object storage, with a URL the backend
 signed:

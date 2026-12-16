@@ -7,7 +7,7 @@ A minimal Symfony + API Platform 5.0 app. The integration tests in
 - PHP 8.5, API Platform 5.0 (pinned by `composer.lock`), Doctrine ORM on SQLite.
 - The database is recreated with a fixed data set (`app:seed`) every time the
   container starts.
-- MinIO stores presigned uploads.
+- Garage (single node) stores presigned uploads.
 
 ## Run it
 
@@ -21,7 +21,7 @@ docker compose -f tests/api/compose.yaml down -v
 
 - The API listens on http://localhost:8080 (`HYDRALIS_API_URL` overrides it in
   the tests). Swagger UI is at http://localhost:8080/docs.
-- MinIO listens on http://localhost:9000 (`minioadmin` / `minioadmin`).
+- Garage's S3 API listens on http://localhost:3900, region `us-east-1`. The test-only key and bucket are in `compose.yaml`; the node config is `garage.toml`.
   Presigned URLs are signed for that host, so the test runner must reach it
   there.
 
@@ -47,7 +47,7 @@ CI fails when the committed files differ from a fresh export.
 | `Author`      | `books` as IRIs                                                                                                                                                                                                                                                                                          |
 | `Review`      | Cursor pagination on `id`, with `id[lt]`/`id[gt]` and `order[id]`                                                                                                                                                                                                                                        |
 | `MediaObject` | VichUploader upload: `POST /media_objects` as `multipart/form-data` with a `file` field                                                                                                                                                                                                                  |
-| `Document`    | Created from the `key` returned by `POST /uploads/presign` (`{filename, contentType}` → `{url, method, headers, key}`) after a `PUT` to MinIO                                                                                                                                                            |
+| `Document`    | Created from the `key` returned by `POST /uploads/presign` (`{filename, contentType}` → `{url, method, headers, key}`) after a `PUT` to Garage                                                                                                                                                           |
 
 ## Notes
 
@@ -56,5 +56,6 @@ CI fails when the committed files differ from a fresh export.
 - VichUploader needs `twig: false` because Twig is not installed.
 - `POST /uploads/presign` is a plain Symfony controller, so it is not in the
   OpenAPI export.
-- MinIO no longer publishes community images on Docker Hub; the compose file
-  uses Chainguard's build.
+- Object storage is Garage, as MinIO is deprecated. `--single-node
+  --default-bucket` creates the layout, the key and the bucket at startup, so
+  there is no init container.
