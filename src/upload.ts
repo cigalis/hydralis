@@ -44,6 +44,8 @@ export interface PresignedUploadOptions {
   filename?: string | undefined
   onUploadProgress?: ((progress: UploadProgress) => void) | undefined
   signal?: AbortSignal | undefined
+  /** Timeout in ms of the upload itself, replacing the client's default (large files need longer). */
+  timeout?: number | undefined
 }
 
 /**
@@ -78,6 +80,7 @@ export async function presignedUpload<F extends Format>(
     headers: signed.headers,
     skipInterceptors: true,
     ...signal,
+    ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
     ...(options.onUploadProgress ? { onUploadProgress: options.onUploadProgress } : {}),
   }
   await client.send(request)

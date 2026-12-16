@@ -42,4 +42,5 @@ await documents.create({ key, filename: file.name })
 for any other backend contract.
 
 Upload progress (`onUploadProgress`) needs a transport that reports it: axios
-or ky. `fetch` does not.
+or ky. `fetch` does not. Pass `timeout` to give the upload more time than the client's
+default timeout.
