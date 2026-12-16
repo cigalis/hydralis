@@ -8,7 +8,7 @@ JSON-LD/Hydra APIs.
 
 - Typed `Item<T>` and `Collection<T>`, with page and cursor pagination.
 - Typed filters and typed errors (validation violations included).
-- Types generated from your API's OpenAPI and Hydra documentation.
+- Types generated from your API's OpenAPI and Hydra documentation (`hydralis generate`).
 - Works with `fetch`, axios, ky or ofetch, and with TanStack Query.
 - ESM only. Browsers (ES2022), Node.js 26+, Deno and Bun.
 

@@ -14,6 +14,9 @@
     "type": "git",
     "url": "git+https://github.com/cigalis/hydralis.git"
   },
+  "bin": {
+    "hydralis": "./dist/cli.js"
+  },
   "files": [
     "dist"
   ],
@@ -35,6 +38,7 @@
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "test:browser": "vitest run --config vitest.browser.config.ts",
+    "codegen:update-golden": "UPDATE_GOLDEN=1 vitest run tests/codegen",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "api:export": "tests/api/export-fixtures.sh"
   },
