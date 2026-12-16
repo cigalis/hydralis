@@ -1,5 +1,5 @@
 import type { Client, Format, RequestOptions } from './client'
-import { HydralisError } from './errors'
+import { HydralisError, UnsupportedInFormatError } from './errors'
 import { type Collection, type Item, toCollection } from './jsonld'
 import { serializeQuery } from './query'
 import type {
@@ -33,6 +33,21 @@ export type Identifier = string | number
 
 /** Per-call options. */
 export type CallOptions = Pick<RequestOptions, 'headers' | 'signal' | 'timeout' | 'retry'>
+
+export interface PaginateOptions extends CallOptions {
+  /**
+   * `page` (default) follows `view.next`, or counts pages in `json` format.
+   * `cursor` follows `view.next` until an empty page; JSON-LD only.
+   */
+  mode?: 'page' | 'cursor'
+  /** Page size the API uses when the query sets none. Only needed in `json` format. Default: 30. */
+  defaultItemsPerPage?: number
+}
+
+/** URL of the next page, or `undefined` on the last page. An empty page is always the last one. */
+export function nextPage(collection: Collection<unknown>): string | undefined {
+  return collection.member.length === 0 ? undefined : collection.view?.next
+}
 
 export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> {
   readonly #client: Client<F>
@@ -78,6 +93,46 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
       query: this.listQuery(query),
     })
     return toCollection(data)
+  }
+
+  /**
+   * Iterates over pages, starting from `query`.
+   * JSON-LD follows `view.next` and stops on a missing link or an empty page (cursor and partial
+   * pagination always send `next`). The `json` format has no links: it counts pages and stops on a
+   * page shorter than `itemsPerPage`.
+   */
+  async *pages(
+    query?: ListQuery<R>,
+    options: PaginateOptions = {},
+  ): AsyncGenerator<Collection<ItemIn<F, ListOf<R>>>, void, undefined> {
+    const { mode = 'page', defaultItemsPerPage = 30, ...call } = options
+    if (this.#client.format === 'json') {
+      if (mode === 'cursor')
+        throw new UnsupportedInFormatError('Cursor pagination needs the JSON-LD format')
+      const size = query?.itemsPerPage ?? defaultItemsPerPage
+      for (let page = query?.page ?? 1; ; page++) {
+        const collection = await this.list({ ...query, page }, call)
+        yield collection
+        if (collection.member.length < size) return
+      }
+    }
+    let collection = await this.list(query, call)
+    const seen = new Set<string>()
+    for (;;) {
+      yield collection
+      const next = nextPage(collection)
+      if (next === undefined || seen.has(next)) return
+      seen.add(next)
+      collection = toCollection(await this.#client.request({ ...call, url: next }))
+    }
+  }
+
+  /** Iterates over every item of every page. See `pages()`. */
+  async *items(
+    query?: ListQuery<R>,
+    options?: PaginateOptions,
+  ): AsyncGenerator<ItemIn<F, ListOf<R>>, void, undefined> {
+    for await (const page of this.pages(query, options)) yield* page.member
   }
 
   async create(body: WriteOf<R>, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
