@@ -8,5 +8,8 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["dist/**", "tests/fixtures/**", "tests/api/**"]
+  "ignorePatterns": ["dist/**", "tests/fixtures/**", "tests/api/**"],
+  "rules": {
+    "typescript/no-unsafe-type-assertion": "off"
+  }
 }

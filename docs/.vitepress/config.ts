@@ -10,7 +10,14 @@ export default defineConfig({
     sidebar: [
       {
         text: 'Guide',
-        items: [{ text: 'Getting started', link: '/guide/getting-started' }],
+        items: [
+          { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Client', link: '/guide/client' },
+          { text: 'Items, collections and resources', link: '/guide/types' },
+          { text: 'CRUD', link: '/guide/resources' },
+          { text: 'Pagination', link: '/guide/pagination' },
+          { text: 'Errors', link: '/guide/errors' },
+        ],
       },
       {
         text: 'Reference',
