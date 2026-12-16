@@ -46,3 +46,17 @@ Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/
   on `main`, so it must describe the whole change.
 - Keep one concern per PR. Describe what changed and why in the description.
 - Never commit directly to `main`.
+
+## Tooling
+
+- Node `>=26` and pnpm (exact version pinned in `package.json` `packageManager`).
+- Dev dependencies are pinned to exact versions (`pnpm add -D --save-exact`).
+- Commands:
+  - `pnpm install`
+  - `pnpm fmt` / `pnpm fmt:check`: oxfmt
+  - `pnpm lint`: oxlint, type-aware
+  - `pnpm typecheck`: `tsc --noEmit`
+  - `pnpm test`: Vitest
+  - `pnpm build`: tsdown, which also runs publint and attw (`esm-only`)
+- Run `fmt:check`, `lint`, `typecheck`, `test` and `build` before opening a PR; CI runs the same.
+- Library code under `src/` must stay runtime-neutral: no Node built-ins (`node:*`) outside the codegen CLI entry.
