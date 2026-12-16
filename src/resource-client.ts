@@ -12,6 +12,7 @@ import type {
   ResourceTypes,
   WriteOf,
 } from './resource'
+import { parseWith } from './schema'
 
 /** An item as the format returns it: with JSON-LD metadata, or plain in `json` format. */
 export type ItemIn<F extends Format, T> = F extends 'json' ? T : Item<T>
@@ -78,7 +79,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     if (this.#client.resolve(url).origin !== new URL(this.#client.baseUrl).origin) {
       throw new HydralisError(`Refusing to follow a pagination link to another origin: ${url}`)
     }
-    return toCollection(await this.#client.request({ ...options, url }))
+    return this.#collection(await this.#client.request({ ...options, url }))
   }
 
   /** The URL path of one item: IRIs pass through, ids fill the `{id}` placeholder. */
@@ -102,7 +103,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
 
   async get(id: Identifier, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('get')
-    return this.#client.request({ ...options, url: this.itemPath(id) })
+    return this.#item(await this.#client.request({ ...options, url: this.itemPath(id) }))
   }
 
   async list(
@@ -115,7 +116,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
       url: this.#resource.path,
       query: this.listQuery(query),
     })
-    return toCollection(data)
+    return this.#collection(data)
   }
 
   /**
@@ -173,7 +174,15 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
 
   async create(body: WriteOf<R>, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('create')
-    return this.#client.request({ ...options, method: 'POST', url: this.#resource.path, body })
+    const payload = await parseWith(this.#resource.schemas?.write, body, 'request')
+    return this.#item(
+      await this.#client.request({
+        ...options,
+        method: 'POST',
+        url: this.#resource.path,
+        body: payload,
+      }),
+    )
   }
 
   /** `PATCH` with `application/merge-patch+json`: only the given fields change. */
@@ -183,12 +192,15 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     options?: CallOptions,
   ): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('update')
-    return this.#client.request({
-      ...options,
-      method: 'PATCH',
-      url: this.itemPath(id),
-      body: patch,
-    })
+    const payload = await parseWith(this.#resource.schemas?.patch, patch, 'request')
+    return this.#item(
+      await this.#client.request({
+        ...options,
+        method: 'PATCH',
+        url: this.itemPath(id),
+        body: payload,
+      }),
+    )
   }
 
   /** `PUT`: replaces the whole item. API Platform only exposes it when the resource enables it. */
@@ -198,12 +210,32 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     options?: CallOptions,
   ): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('replace')
-    return this.#client.request({ ...options, method: 'PUT', url: this.itemPath(id), body })
+    const payload = await parseWith(this.#resource.schemas?.write, body, 'request')
+    return this.#item(
+      await this.#client.request({
+        ...options,
+        method: 'PUT',
+        url: this.itemPath(id),
+        body: payload,
+      }),
+    )
   }
 
   async delete(id: Identifier, options?: CallOptions): Promise<void> {
     this.#assert('delete')
     await this.#client.request({ ...options, method: 'DELETE', url: this.itemPath(id) })
+  }
+
+  async #item(data: unknown): Promise<ItemIn<F, ItemOf<R>>> {
+    return (await parseWith(this.#resource.schemas?.item, data, 'response')) as ItemIn<F, ItemOf<R>>
+  }
+
+  async #collection(data: unknown): Promise<Collection<ItemIn<F, ListOf<R>>>> {
+    const collection = toCollection<ItemIn<F, ListOf<R>>>(data)
+    const schema = this.#resource.schemas?.list ?? this.#resource.schemas?.item
+    if (schema === undefined) return collection
+    const member = await Promise.all(collection.member.map((m) => parseWith(schema, m, 'response')))
+    return { ...collection, member: member as ItemIn<F, ListOf<R>>[] }
   }
 
   #assert(operation: Operation): void {

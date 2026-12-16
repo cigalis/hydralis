@@ -12,6 +12,20 @@ export interface ResourceTypes {
   filters?: object
 }
 
+import type { StandardSchemaV1 } from './schema'
+
+/**
+ * Optional runtime schemas (Zod, Valibot, ArkType: any Standard Schema). Responses are validated
+ * with `item` (and `list` for collection members, defaulting to `item`); request bodies with `write`
+ * (`create`, `replace`) and `patch` (`update`). The schema output replaces the value.
+ */
+export interface ResourceSchemas {
+  item?: StandardSchemaV1 | undefined
+  list?: StandardSchemaV1 | undefined
+  write?: StandardSchemaV1 | undefined
+  patch?: StandardSchemaV1 | undefined
+}
+
 export type Operation = 'get' | 'list' | 'create' | 'update' | 'replace' | 'delete'
 
 /**
@@ -28,6 +42,8 @@ export interface Resource<R extends ResourceTypes = ResourceTypes> {
   readonly itemPath?: string
   /** Operations the API exposes. Defaults to all of them. */
   readonly operations?: readonly Operation[]
+  /** Runtime validation. See `ResourceSchemas`. */
+  readonly schemas?: ResourceSchemas
   /** Type carrier only; never set at runtime. */
   readonly types?: R
 }
