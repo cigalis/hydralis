@@ -9,6 +9,7 @@ export default defineConfig({
     ofetch: 'src/adapters/ofetch.ts',
     cli: 'src/cli/index.ts',
     tanstack: 'src/tanstack/index.ts',
+    testing: 'src/testing/index.ts',
   },
   platform: 'neutral',
   target: 'es2022',

@@ -1,4 +1,5 @@
 import type { HttpMethod, Transport, TransportRequest } from '../transport'
+import { problem } from './payloads'
 
 export interface MockResponse {
   status?: number
@@ -28,7 +29,7 @@ export function mockTransport(): MockTransport {
     const handler = routes.get(`${request.method} ${url.pathname}`)
     const result = handler
       ? await handler({ ...request, path: url.pathname, query: url.searchParams })
-      : { status: 404, body: { title: 'Not Found', status: 404 } }
+      : problem(404, `No mock for ${request.method} ${url.pathname}`)
     const headers = new Headers(result.headers)
     let body = ''
     if (typeof result.body === 'string') body = result.body

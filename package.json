@@ -28,6 +28,7 @@
     "./ky": "./dist/ky.js",
     "./ofetch": "./dist/ofetch.js",
     "./tanstack": "./dist/tanstack.js",
+    "./testing": "./dist/testing.js",
     "./package.json": "./package.json"
   },
   "scripts": {
