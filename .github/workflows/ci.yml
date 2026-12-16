@@ -46,6 +46,6 @@ jobs:
           node-version: 26
       - uses: denoland/setup-deno@v2
       - uses: oven-sh/setup-bun@v2
-      - run: node --input-type=module -e "await import('./dist/index.js')"
-      - run: deno eval "await import('./dist/index.js')"
-      - run: bun -e "await import('./dist/index.js')"
+      - run: node --input-type=module -e "const m = await import('./dist/index.js'); if (typeof m.VERSION !== 'string') throw new Error('bad export')"
+      - run: deno eval "const m = await import('./dist/index.js'); if (typeof m.VERSION !== 'string') throw new Error('bad export')"
+      - run: bun -e "const m = await import('./dist/index.js'); if (typeof m.VERSION !== 'string') throw new Error('bad export')"

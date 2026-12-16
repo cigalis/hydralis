@@ -148,6 +148,7 @@ These come from API Platform core v5.0.14 source and tests.
   - `bump-minor-pre-major: true`
   - `bump-patch-for-minor-pre-major` as decided
   - `include-component-in-tag: false`
+  - `extra-files: ["src/index.ts"]`, so the `// x-release-please-version` marker keeps `VERSION` in sync
   - changelog sections
 - `.release-please-manifest.json` starting at `0.0.0`.
 - `release.yml`:
