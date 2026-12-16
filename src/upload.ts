@@ -47,7 +47,7 @@ export interface PresignedUploadOptions {
 }
 
 /**
- * Uploads a file straight to object storage (S3, MinIO, R2...) with a URL the backend signed:
+ * Uploads a file straight to object storage (S3, Garage, R2...) with a URL the backend signed:
  * 1. asks the backend to sign (`presign`), with your interceptors (auth);
  * 2. sends the file to the signed URL without default headers or interceptors, so no credentials
  *    leak to the storage host.
