@@ -49,5 +49,14 @@ export const books = defineResource<{
   write: BookInput // POST and PUT bodies
   patch: Partial<BookInput> // PATCH body
   filters: { title?: string; 'order[title]'?: 'asc' | 'desc' }
-}>({ path: '/books', itemPath: '/books/{id}' })
+  operations: 'get' | 'list' | 'create' | 'update' | 'delete' // no PUT
+}>({
+  path: '/books',
+  itemPath: '/books/{id}',
+  operations: ['get', 'list', 'create', 'update', 'delete'],
+})
 ```
+
+`operations` in the type argument limits the client to those methods (see
+[CRUD](./resources)); the `operations` array checks them at runtime. Both
+default to every operation.
