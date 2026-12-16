@@ -1,4 +1,4 @@
-import { NetworkError, TimeoutError, createHttpError } from './errors'
+import { HydralisError, NetworkError, TimeoutError, createHttpError } from './errors'
 import { fetchTransport } from './fetch-transport'
 import type { Resource, ResourceTypes } from './resource'
 import { ResourceClient } from './resource-client'
@@ -69,7 +69,10 @@ export interface RequestOptions {
   signal?: AbortSignal | undefined
   timeout?: number | undefined
   retry?: RetryOptions | false | undefined
-  /** Skip the client's interceptors and default headers (e.g. for a presigned S3 upload). */
+  /**
+   * Skip the client's interceptors and default headers (e.g. for a presigned S3 upload). Required for
+   * a URL on another origin than `baseUrl`.
+   */
   skipInterceptors?: boolean | undefined
   onUploadProgress?: (progress: UploadProgress) => void | undefined
 }
@@ -160,6 +163,12 @@ export class Client<F extends Format = 'jsonld'> {
   #buildRequest(options: RequestOptions): TransportRequest {
     const method = options.method ?? 'GET'
     const url = this.resolve(options.url)
+    // Default headers and interceptors carry credentials: they must not leak to another host.
+    if (!options.skipInterceptors && url.origin !== new URL(this.baseUrl).origin) {
+      throw new HydralisError(
+        `Refusing to send credentials to another origin: ${url.href} (pass skipInterceptors)`,
+      )
+    }
     if (options.query !== undefined) {
       const query = new URLSearchParams(options.query)
       for (const [key, value] of query) url.searchParams.append(key, value)

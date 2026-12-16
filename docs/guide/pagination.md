@@ -67,8 +67,8 @@ createClient({ baseUrl, pagination: { page: 'p', itemsPerPage: 'size' } })
 ## Plain JSON format
 
 Plain JSON collections have no links. Hydralis counts pages and stops on an
-empty page, or on a page shorter than both `itemsPerPage` and the first page
-(the server may cap the page size). With `pagination: false`, it yields one
-page. Pass `defaultItemsPerPage` if the API's page size
-is not 30 and the query sets none. Cursor pagination needs JSON-LD and throws
-`UnsupportedInFormatError`.
+empty page, or on a page shorter than the first one (the server may cap the
+page size below `itemsPerPage`), or on a page equal to the previous one (the
+server ignores `page` when pagination is disabled for the resource). With
+`pagination: false`, it yields one page.
+Cursor pagination needs JSON-LD and throws `UnsupportedInFormatError`.

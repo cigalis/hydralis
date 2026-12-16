@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
 import { createClient } from './client'
+import { TimeoutError } from './errors'
 import { mockTransport } from './testing/mock-transport'
+import type { Transport } from './transport'
 import { presignedUpload, toFormData } from './upload'
 
 describe('toFormData', () => {
@@ -22,7 +24,23 @@ describe('toFormData', () => {
     expect(form.has('skip')).toBe(false)
     expect(form.get('n')).toBe('1')
   })
+
+  test('indexes arrays of objects so PHP keeps each object whole', () => {
+    const form = toFormData({ tags: [{ a: 1, b: 2 }, { a: 3 }] })
+    expect([...form.keys()]).toEqual(['tags[0][a]', 'tags[0][b]', 'tags[1][a]'])
+  })
 })
+
+// Resolves after 30 ms unless aborted first.
+const slow: Transport = (request) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve({ status: 200, headers: new Headers(), body: '' }), 30)
+    request.signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(request.signal?.reason)
+    })
+  })
+const signUpload = async () => ({ url: 'https://s3.test/up' })
 
 describe('presignedUpload', () => {
   test('signs through the API, then uploads without credentials', async () => {
@@ -57,6 +75,16 @@ describe('presignedUpload', () => {
     expect(upload?.headers.get('content-type')).toBe('text/plain')
     expect(upload?.headers.has('authorization')).toBe(false)
     expect(upload?.headers.has('x-intercepted')).toBe(false)
+  })
+
+  test('the upload timeout replaces the client default', async () => {
+    const client = createClient({ baseUrl: 'https://api.test', transport: slow, timeout: 5 })
+    await expect(
+      presignedUpload(client, new Blob(['x']), { presign: signUpload }),
+    ).rejects.toBeInstanceOf(TimeoutError)
+    await expect(
+      presignedUpload(client, new Blob(['x']), { presign: signUpload, timeout: 1000 }),
+    ).resolves.toEqual({ url: 'https://s3.test/up' })
   })
 
   test('accepts a presign function', async () => {

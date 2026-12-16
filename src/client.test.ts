@@ -123,6 +123,19 @@ describe('retry', () => {
     expect(n).toBe(3)
   })
 
+  test('reads Retry-After as an HTTP date', async () => {
+    let n = 0
+    const past = new Date(Date.now() - 1000).toUTCString()
+    const transport: Transport = async () =>
+      ++n === 1
+        ? { status: 503, headers: new Headers({ 'retry-after': past }), body: '' }
+        : { status: 204, headers: new Headers(), body: '' }
+    // A 10 s base delay would time the test out: only the date (already past) gives no wait.
+    const client = createClient({ baseUrl, transport, retry: { retries: 1, baseDelay: 10_000 } })
+    await client.request({ url: '/x' })
+    expect(n).toBe(2)
+  })
+
   test('never retries POST or other 4xx', async () => {
     const transport = mockTransport()
       .on('POST', '/x', { status: 503 })

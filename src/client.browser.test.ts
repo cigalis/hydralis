@@ -7,6 +7,8 @@ test('the fetch transport works in a browser', async () => {
   const client = createClient({ baseUrl: 'https://api.test', timeout: 5000 })
   const data = await client.request({
     url: 'data:application/ld+json,{"@id":"/books/1","title":"a"}',
+    // A data: URL is another origin than baseUrl, so it is only allowed without credentials.
+    skipInterceptors: true,
   })
   expect(data).toEqual({ '@id': '/books/1', title: 'a' })
 })

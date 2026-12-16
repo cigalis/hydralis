@@ -41,13 +41,28 @@ export interface PaginateOptions extends CallOptions {
    * `cursor` follows `view.next` until an empty page; JSON-LD only.
    */
   mode?: 'page' | 'cursor' | undefined
-  /** Page size the API uses when the query sets none. Only needed in `json` format. Default: 30. */
-  defaultItemsPerPage?: number | undefined
 }
 
 /** URL of the next page, or `undefined` on the last page. An empty page is always the last one. */
 export function nextPage(collection: Collection<unknown>): string | undefined {
   return collection.member.length === 0 ? undefined : collection.view?.next
+}
+
+/**
+ * The `json` format has no links: pages end after an empty page, a page shorter than the first one
+ * (the server may cap the page size below `itemsPerPage`), or a repeat of the `previous` page (the
+ * server ignores `page` because pagination is disabled for the resource).
+ */
+export function isLastJsonPage(
+  page: readonly unknown[],
+  first: readonly unknown[],
+  previous?: readonly unknown[],
+): boolean {
+  return page.length === 0 || page.length < first.length || isRepeat(page, previous)
+}
+
+function isRepeat(page: readonly unknown[], previous: readonly unknown[] | undefined): boolean {
+  return previous !== undefined && JSON.stringify(page) === JSON.stringify(previous)
 }
 
 export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> {
@@ -75,10 +90,6 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
 
   /** Fetches one page by URL, typically a `view.next` link. Links to another origin are refused. */
   async page(url: string, options?: CallOptions): Promise<Collection<ItemIn<F, ListOf<R>>>> {
-    // Default headers and interceptors (credentials) must not leak to another host.
-    if (this.#client.resolve(url).origin !== new URL(this.#client.baseUrl).origin) {
-      throw new HydralisError(`Refusing to follow a pagination link to another origin: ${url}`)
-    }
     return this.#collection(await this.#client.request({ ...options, url }))
   }
 
@@ -122,14 +133,14 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
   /**
    * Iterates over pages, starting from `query`.
    * JSON-LD follows `view.next` and stops on a missing link or an empty page (cursor and partial
-   * pagination always send `next`). The `json` format has no links: it counts pages and stops on a
-   * page shorter than `itemsPerPage`.
+   * pagination always send `next`). The `json` format has no links: it counts pages, see
+   * `isLastJsonPage()`.
    */
   async *pages(
     query?: ListQuery<R>,
     options: PaginateOptions = {},
   ): AsyncGenerator<Collection<ItemIn<F, ListOf<R>>>, void, undefined> {
-    const { mode = 'page', defaultItemsPerPage = 30, ...call } = options
+    const { mode = 'page', ...call } = options
     if (this.#client.format === 'json') {
       if (mode === 'cursor')
         throw new UnsupportedInFormatError('Cursor pagination needs the JSON-LD format')
@@ -138,19 +149,17 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
         yield await this.list(query, call)
         return
       }
-      // The server may clamp the page size: a page shorter than the requested size only ends the
-      // iteration if it is also shorter than the first page. An empty page always ends it.
-      let size = query?.itemsPerPage ?? defaultItemsPerPage
+      let first: readonly unknown[] | undefined
+      let previous: readonly unknown[] | undefined
       for (let page = query?.page ?? 1; ; page++) {
         const collection = await this.list({ ...query, page }, call)
-        const count = collection.member.length
-        if (count === 0) {
-          if (page === (query?.page ?? 1)) yield collection
-          return
-        }
+        const { member } = collection
+        // Past the first page, an empty or repeated page ends the iteration without being yielded.
+        if (previous !== undefined && (member.length === 0 || isRepeat(member, previous))) return
         yield collection
-        if (page === (query?.page ?? 1)) size = Math.min(size, count)
-        else if (count < size) return
+        first ??= member
+        if (isLastJsonPage(member, first)) return
+        previous = member
       }
     }
     let collection = await this.list(query, call)

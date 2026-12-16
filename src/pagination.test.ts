@@ -98,7 +98,7 @@ describe('pages', () => {
       const page = Number(query.get('page'))
       return {
         headers: { 'content-type': 'application/json' },
-        body: page < 3 ? [{ id: 1 }, { id: 2 }] : [{ id: 3 }],
+        body: page < 3 ? [{ id: 2 * page - 1 }, { id: 2 * page }] : [{ id: 5 }],
       }
     })
     const resource = createClient({ baseUrl, transport, format: 'json' }).resource(reviews)

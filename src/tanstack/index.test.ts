@@ -73,7 +73,7 @@ describe('queries', () => {
       const page = Number(query.get('page') ?? 1)
       return {
         headers: { 'content-type': 'application/json' },
-        body: page < 3 ? [{ id: 1 }, { id: 2 }] : [{ id: 3 }],
+        body: page < 3 ? [{ id: 2 * page - 1 }, { id: 2 * page }] : [{ id: 5 }],
       }
     })
     const books = resourceQueries(
