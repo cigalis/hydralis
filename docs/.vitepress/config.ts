@@ -18,6 +18,7 @@ export default defineConfig({
           { text: 'Pagination', link: '/guide/pagination' },
           { text: 'Errors', link: '/guide/errors' },
           { text: 'Transports', link: '/guide/transports' },
+          { text: 'TanStack Query', link: '/guide/tanstack' },
         ],
       },
       {
