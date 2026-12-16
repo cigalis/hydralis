@@ -23,7 +23,10 @@ book['@id'] // Iri<Book>, e.g. '/books/1'
 
 - `Iri<T>` is a string that remembers the type it points to.
 - `Ref<T>` is `Iri<T> | Item<T>`. Use `iriOf(ref)` to get the IRI and
-  `isEmbedded(ref)` to narrow to the embedded item.
+  `isEmbedded(ref)` to narrow to the embedded item. In the plain `json` format,
+  embedded objects have no `@id`, and `iriOf()` throws `UnsupportedInFormatError`.
+- API Platform omits `null` fields: a nullable field may be missing from the
+  payload. Generated types mark nullable fields optional.
 
 ## Collections
 

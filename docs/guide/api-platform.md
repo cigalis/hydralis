@@ -58,3 +58,13 @@ What Hydralis relies on, checked against API Platform core v5.0.14 source and te
   - Input schemas use the plain `json` format.
   - PATCH bodies use a separate `*.jsonMergePatch` schema with no `required`.
   - Schema names depend on shortName, groups and settings, so never parse them. Resolve types from `paths`.
+
+### Observed on the demo API (API Platform 5.0.14)
+
+- **Null fields are omitted** (`skip_null_values`): a nullable field may be missing, not only `null`.
+- **`view`** is present on any filtered page, even a single empty one (then only `@id` and `@type`). It is absent on an unfiltered single page and with `pagination=false`.
+- **Cursor links** are computed for the resource's declared order, whatever the request's `order`. `next`/`previous` also appear on empty pages. `previous` jumps back to the first page, not one page back. Iterate forward in the declared order and stop on an empty page.
+- **The Hydra `search` template disagrees with OpenAPI `parameters`**: it lists bare `price`, `publishedAt`, without operator suffixes or `[]` variants. OpenAPI has the real keys, so codegen reads OpenAPI.
+- **`ExactFilter` parameters have no `enum`** in OpenAPI, even on a backed-enum property.
+- **Invalid date filter values are ignored** (200) on 5.0; they return 422 from 5.1.
+- The OpenAPI export does not include plain Symfony controllers (such as an upload presign endpoint).

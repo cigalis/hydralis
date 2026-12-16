@@ -30,6 +30,9 @@ for await (const book of books.items({ 'order[title]': 'asc' })) {
   sends `next` on a non-empty page, so an empty page is the only reliable end;
 - a `next` link repeats.
 
+A `next` link to another origin throws instead of sending your credentials
+there.
+
 Use `nextPage(collection)` to get the next link yourself: it returns
 `undefined` on an empty page.
 
@@ -41,7 +44,15 @@ for await (const page of reviews.pages({ 'order[id]': 'desc' }, { mode: 'cursor'
 }
 ```
 
-Cursor links are opaque: Hydralis follows them as they are.
+Cursor links are opaque: Hydralis follows them as they are. API Platform 5
+computes them for the resource's declared cursor order, so:
+
+- iterate in the declared order (`desc` above). With another `order`, the links
+  overlap and pages repeat items;
+- only follow `next`. `previous` jumps back to the first page rather than one
+  page back;
+- `next` and `previous` are present even on an empty page: an empty page is the
+  end.
 
 ## Renamed parameters
 
@@ -55,7 +66,9 @@ createClient({ baseUrl, pagination: { page: 'p', itemsPerPage: 'size' } })
 
 ## Plain JSON format
 
-Plain JSON collections have no links. Hydralis counts pages and stops on a page
-shorter than `itemsPerPage`. Pass `defaultItemsPerPage` if the API's page size
+Plain JSON collections have no links. Hydralis counts pages and stops on an
+empty page, or on a page shorter than both `itemsPerPage` and the first page
+(the server may cap the page size). With `pagination: false`, it yields one
+page. Pass `defaultItemsPerPage` if the API's page size
 is not 30 and the query sets none. Cursor pagination needs JSON-LD and throws
 `UnsupportedInFormatError`.
