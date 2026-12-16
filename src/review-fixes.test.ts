@@ -68,13 +68,23 @@ describe('json pagination', () => {
     expect(await collect(resource.pages({ pagination: false }))).toHaveLength(1)
   })
 
+  test('a server that ignores page ends the iteration instead of looping', async () => {
+    const transport = mockTransport().on('GET', '/items', {
+      headers: { 'content-type': 'application/json' },
+      body: [{ id: 1 }, { id: 2 }],
+    })
+    const resource = createClient({ baseUrl, transport, format: 'json' }).resource(items)
+    expect(await collect(resource.items())).toHaveLength(2)
+    expect(transport.calls).toHaveLength(2)
+  })
+
   test('a server-clamped page size does not stop the iteration early', async () => {
     const transport = mockTransport().on('GET', '/items', ({ query }) => {
       const page = Number(query.get('page'))
       const count = page <= 2 ? 40 : page === 3 ? 10 : 0
       return {
         headers: { 'content-type': 'application/json' },
-        body: Array.from({ length: count }, (_, id) => ({ id })),
+        body: Array.from({ length: count }, (_, id) => ({ id: page * 100 + id })),
       }
     })
     const resource = createClient({ baseUrl, transport, format: 'json' }).resource(items)

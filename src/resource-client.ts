@@ -49,11 +49,20 @@ export function nextPage(collection: Collection<unknown>): string | undefined {
 }
 
 /**
- * The `json` format has no links: pages end after an empty page, or after a page shorter than the
- * first one (the server may cap the page size below `itemsPerPage`).
+ * The `json` format has no links: pages end after an empty page, a page shorter than the first one
+ * (the server may cap the page size below `itemsPerPage`), or a repeat of the `previous` page (the
+ * server ignores `page` because pagination is disabled for the resource).
  */
-export function isLastJsonPage(page: readonly unknown[], first: readonly unknown[]): boolean {
-  return page.length === 0 || page.length < first.length
+export function isLastJsonPage(
+  page: readonly unknown[],
+  first: readonly unknown[],
+  previous?: readonly unknown[],
+): boolean {
+  return page.length === 0 || page.length < first.length || isRepeat(page, previous)
+}
+
+function isRepeat(page: readonly unknown[], previous: readonly unknown[] | undefined): boolean {
+  return previous !== undefined && JSON.stringify(page) === JSON.stringify(previous)
 }
 
 export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> {
@@ -141,13 +150,16 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
         return
       }
       let first: readonly unknown[] | undefined
+      let previous: readonly unknown[] | undefined
       for (let page = query?.page ?? 1; ; page++) {
         const collection = await this.list({ ...query, page }, call)
-        // Past the first page, an empty page ends the iteration without being yielded.
-        if (first !== undefined && collection.member.length === 0) return
+        const { member } = collection
+        // Past the first page, an empty or repeated page ends the iteration without being yielded.
+        if (previous !== undefined && (member.length === 0 || isRepeat(member, previous))) return
         yield collection
-        first ??= collection.member
-        if (isLastJsonPage(collection.member, first)) return
+        first ??= member
+        if (isLastJsonPage(member, first)) return
+        previous = member
       }
     }
     let collection = await this.list(query, call)

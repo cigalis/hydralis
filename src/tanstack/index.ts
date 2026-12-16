@@ -96,7 +96,13 @@ export function resourceQueries<R extends ResourceTypes, F extends Format>(
           lastParam: PageParam,
         ): PageParam => {
           if (!json) return nextPage(last)
-          if (query?.pagination === false || isLastJsonPage(last.member, pages[0]?.member ?? []))
+          // shortcut: a repeated page (pagination disabled on the server) stays in `data.pages` once
+          // before the pages end; drop it in the queryFn if users see the duplicate.
+          const first = pages[0]?.member ?? []
+          if (
+            query?.pagination === false ||
+            isLastJsonPage(last.member, first, pages.at(-2)?.member)
+          )
             return undefined
           return (typeof lastParam === 'number' ? lastParam : (query?.page ?? 1)) + 1
         },
