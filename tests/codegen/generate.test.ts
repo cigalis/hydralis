@@ -105,7 +105,7 @@ describe('generate', () => {
     const out = book({ title: { type: 'string' } })
     expect(out).toContain(`import { defineResource } from '@cigalis/hydralis'`)
     expect(out).toContain(
-      `export const books = defineResource<{ item: Book; write: BookWrite; patch: BookPatch; filters: BookFilters }>({
+      `export const books = defineResource<{ item: Book; write: BookWrite; patch: BookPatch; filters: BookFilters; operations: 'get' | 'list' | 'create' | 'update' | 'delete' }>({
   path: '/books',
   itemPath: '/books/{id}',
   operations: ['get', 'list', 'create', 'update', 'delete'],

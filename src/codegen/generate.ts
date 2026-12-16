@@ -469,6 +469,7 @@ export function generate({ openapi, hydra }: GenerateInput): string {
       )
       types.push(['filters', filters])
     }
+    types.push(['operations', r.operations.map(quote).join(' | ') || 'never'])
     const typeArg = types
       .filter(([, t]) => t)
       .map(([k, t]) => `${k}: ${t}`)

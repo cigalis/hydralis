@@ -39,6 +39,9 @@ Mutation builders take the `QueryClient`:
 | `replace(queryClient)` | `{ id, body }`  | sets the item, invalidates lists            |
 | `delete(queryClient)`  | `id`            | removes the item, invalidates lists         |
 
+Queries and mutations follow the resource's `operations` type: a read-only
+resource has no `update` or `delete` builder.
+
 Spread the result to add your own callbacks, and call the original
 `onSuccess` from yours if you replace it.
 

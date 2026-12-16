@@ -127,31 +127,31 @@ export interface ReviewFilters {
   'order[id]'?: 'asc' | 'desc' | 'ASC' | 'DESC'
 }
 
-export const authors = defineResource<{ item: Author; write: AuthorWrite; patch: AuthorPatch; filters: AuthorFilters }>({
+export const authors = defineResource<{ item: Author; write: AuthorWrite; patch: AuthorPatch; filters: AuthorFilters; operations: 'get' | 'list' | 'create' | 'update' | 'delete' }>({
   path: '/authors',
   itemPath: '/authors/{id}',
   operations: ['get', 'list', 'create', 'update', 'delete'],
 })
 
-export const books = defineResource<{ item: Book; list: BookList; write: BookWrite; patch: BookPatch; filters: BookFilters }>({
+export const books = defineResource<{ item: Book; list: BookList; write: BookWrite; patch: BookPatch; filters: BookFilters; operations: 'get' | 'list' | 'create' | 'update' | 'replace' | 'delete' }>({
   path: '/books',
   itemPath: '/books/{id}',
   operations: ['get', 'list', 'create', 'update', 'replace', 'delete'],
 })
 
-export const documents = defineResource<{ item: Document; write: DocumentWrite; filters: DocumentFilters }>({
+export const documents = defineResource<{ item: Document; write: DocumentWrite; filters: DocumentFilters; operations: 'get' | 'list' | 'create' }>({
   path: '/documents',
   itemPath: '/documents/{id}',
   operations: ['get', 'list', 'create'],
 })
 
-export const mediaObjects = defineResource<{ item: MediaObject; write: MediaObjectWrite; filters: MediaObjectFilters }>({
+export const mediaObjects = defineResource<{ item: MediaObject; write: MediaObjectWrite; filters: MediaObjectFilters; operations: 'get' | 'list' | 'create' }>({
   path: '/media_objects',
   itemPath: '/media_objects/{id}',
   operations: ['get', 'list', 'create'],
 })
 
-export const reviews = defineResource<{ item: Review; write: ReviewWrite; filters: ReviewFilters }>({
+export const reviews = defineResource<{ item: Review; write: ReviewWrite; filters: ReviewFilters; operations: 'get' | 'list' | 'create' }>({
   path: '/reviews',
   itemPath: '/reviews/{id}',
   operations: ['get', 'list', 'create'],

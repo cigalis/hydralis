@@ -171,54 +171,54 @@ export interface User {
   name?: string
 }
 
-export const adminBookReferences = defineResource<{ item: BookReference; filters: BookReferenceFilters }>({
+export const adminBookReferences = defineResource<{ item: BookReference; filters: BookReferenceFilters; operations: 'list' }>({
   path: '/admin/book_references',
   operations: ['list'],
 })
 
-export const adminBooks = defineResource<{ item: AdminBook; write: AdminBookWrite; patch: AdminBookPatch; filters: AdminBookFilters }>({
+export const adminBooks = defineResource<{ item: AdminBook; write: AdminBookWrite; patch: AdminBookPatch; filters: AdminBookFilters; operations: 'get' | 'list' | 'create' | 'update' | 'delete' }>({
   path: '/admin/books',
   itemPath: '/admin/books/{id}',
   operations: ['get', 'list', 'create', 'update', 'delete'],
 })
 
-export const adminReviews = defineResource<{ item: AdminReview; patch: AdminReviewPatch; filters: AdminReviewFilters }>({
+export const adminReviews = defineResource<{ item: AdminReview; patch: AdminReviewPatch; filters: AdminReviewFilters; operations: 'get' | 'list' | 'update' | 'delete' }>({
   path: '/admin/reviews',
   itemPath: '/admin/reviews/{id}',
   operations: ['get', 'list', 'update', 'delete'],
 })
 
-export const adminUsers = defineResource<{ item: AdminUser; filters: AdminUserFilters }>({
+export const adminUsers = defineResource<{ item: AdminUser; filters: AdminUserFilters; operations: 'get' | 'list' }>({
   path: '/admin/users',
   itemPath: '/admin/users/{id}',
   operations: ['get', 'list'],
 })
 
-export const bookmarks = defineResource<{ item: Bookmark; write: BookmarkWrite; filters: BookmarkFilters }>({
+export const bookmarks = defineResource<{ item: Bookmark; write: BookmarkWrite; filters: BookmarkFilters; operations: 'list' | 'create' | 'delete' }>({
   path: '/bookmarks',
   itemPath: '/bookmarks/{id}',
   operations: ['list', 'create', 'delete'],
 })
 
-export const books = defineResource<{ item: Book; filters: BookFilters }>({
+export const books = defineResource<{ item: Book; filters: BookFilters; operations: 'get' | 'list' }>({
   path: '/books',
   itemPath: '/books/{id}',
   operations: ['get', 'list'],
 })
 
-export const booksReviews = defineResource<{ item: Review; write: ReviewWrite; patch: ReviewPatch; filters: ReviewFilters }>({
+export const booksReviews = defineResource<{ item: Review; write: ReviewWrite; patch: ReviewPatch; filters: ReviewFilters; operations: 'list' | 'create' | 'update' | 'delete' }>({
   path: '/books/{bookId}/reviews',
   itemPath: '/books/{bookId}/reviews/{id}',
   operations: ['list', 'create', 'update', 'delete'],
 })
 
-export const parchments = defineResource<{ item: Parchment; write: ParchmentWrite; patch: ParchmentPatch; filters: ParchmentFilters }>({
+export const parchments = defineResource<{ item: Parchment; write: ParchmentWrite; patch: ParchmentPatch; filters: ParchmentFilters; operations: 'get' | 'list' | 'create' | 'update' | 'delete' }>({
   path: '/parchments',
   itemPath: '/parchments/{id}',
   operations: ['get', 'list', 'create', 'update', 'delete'],
 })
 
-export const users = defineResource<{ item: User }>({
+export const users = defineResource<{ item: User; operations: 'get' }>({
   path: '/users',
   itemPath: '/users/{id}',
   operations: ['get'],

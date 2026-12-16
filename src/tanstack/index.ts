@@ -2,9 +2,10 @@ import type { InfiniteData, QueryClient, QueryFunctionContext } from '@tanstack/
 
 import type { Format } from '../client'
 import type { Collection } from '../jsonld'
-import type { ItemOf, ListOf, PatchOf, ResourceTypes, WriteOf } from '../resource'
+import type { ItemOf, ListOf, OperationsOf, PatchOf, ResourceTypes, WriteOf } from '../resource'
 import {
   type CallOptions,
+  type ExposedResourceClient,
   type Identifier,
   type ItemIn,
   type ListQuery,
@@ -26,6 +27,20 @@ type Page<R extends ResourceTypes, F extends Format> = Collection<ItemIn<F, List
 type One<R extends ResourceTypes, F extends Format> = ItemIn<F, ItemOf<R>>
 type PageParam = string | number | undefined
 
+/** The operation each query or mutation needs. */
+interface Needs {
+  item: 'get'
+  list: 'list'
+  infinite: 'list'
+  create: 'create'
+  update: 'update'
+  replace: 'replace'
+  delete: 'delete'
+}
+type Unexposed<R extends ResourceTypes> = {
+  [K in keyof Needs]: Needs[K] extends OperationsOf<R> ? never : K
+}[keyof Needs]
+
 /**
  * TanStack Query options for one resource. Works with every TanStack adapter (React, Vue, Svelte,
  * Solid, Angular): pass the returned objects to `useQuery`, `useInfiniteQuery`, `useMutation`...
@@ -37,8 +52,13 @@ type PageParam = string | number | undefined
  * ```
  */
 export function resourceQueries<R extends ResourceTypes, F extends Format>(
-  resource: ResourceClient<R, F>,
-) {
+  exposed: ExposedResourceClient<R, F> | ResourceClient<R, F>,
+): Omit<ReturnType<typeof allQueries<R, F>>, Unexposed<R>> {
+  // The returned type hides what the resource does not expose, so the full client is safe here.
+  return allQueries(exposed as ResourceClient<R, F>)
+}
+
+function allQueries<R extends ResourceTypes, F extends Format>(resource: ResourceClient<R, F>) {
   const path = resource.path
   const keys: ResourceKeys = {
     all: [path],
