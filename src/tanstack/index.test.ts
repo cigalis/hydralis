@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, test } from 'vitest'
 
 import { createClient } from '../client'
 import { defineResource } from '../resource'
+import type { ResourceClient } from '../resource-client'
 import { mockTransport } from '../testing/mock-transport'
 import { resourceQueries } from './index'
 
@@ -34,6 +35,12 @@ test('only has the queries and mutations of the exposed operations', () => {
   expectTypeOf(books).toHaveProperty('keys')
   expectTypeOf(books).not.toHaveProperty('list')
   expectTypeOf(books).not.toHaveProperty('replace')
+  // A client typed as the full class is gated the same way.
+  const full = createClient({ baseUrl }).resource(readOnly) as ResourceClient<{
+    item: Book
+    operations: 'get'
+  }>
+  expectTypeOf(resourceQueries(full)).not.toHaveProperty('replace')
 })
 
 describe('keys', () => {

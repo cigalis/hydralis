@@ -52,7 +52,7 @@ type Unexposed<R extends ResourceTypes> = {
  * ```
  */
 export function resourceQueries<R extends ResourceTypes, F extends Format>(
-  exposed: ExposedResourceClient<R, F>,
+  exposed: ExposedResourceClient<R, F> | ResourceClient<R, F>,
 ): Omit<ReturnType<typeof allQueries<R, F>>, Unexposed<R>> {
   // The returned type hides what the resource does not expose, so the full client is safe here.
   return allQueries(exposed as ResourceClient<R, F>)

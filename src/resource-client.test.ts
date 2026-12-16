@@ -129,6 +129,7 @@ describe('ResourceClient', () => {
     )
     expectTypeOf(writeOnly).toHaveProperty('create')
     expectTypeOf(writeOnly).not.toHaveProperty('pages')
+    expectTypeOf(writeOnly).not.toHaveProperty('page')
     // @ts-expect-error the runtime list must stay within the declared operations
     defineResource<{ item: Book; operations: 'get' }>({ path: '/books', operations: ['delete'] })
   })

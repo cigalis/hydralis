@@ -66,7 +66,7 @@ function isRepeat(page: readonly unknown[], previous: readonly unknown[] | undef
   return previous !== undefined && JSON.stringify(page) === JSON.stringify(previous)
 }
 
-type MethodsOf<O extends Operation> = O | (O extends 'list' ? 'pages' | 'items' : never)
+type MethodsOf<O extends Operation> = O | (O extends 'list' ? 'page' | 'pages' | 'items' : never)
 
 /** A `ResourceClient` with only the methods of the operations the resource exposes. */
 export type ExposedResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> = Omit<
@@ -99,6 +99,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
 
   /** Fetches one page by URL, typically a `view.next` link. Links to another origin are refused. */
   async page(url: string, options?: CallOptions): Promise<Collection<ItemIn<F, ListOf<R>>>> {
+    this.#assert('list')
     return this.#collection(await this.#client.request({ ...options, url }))
   }
 
