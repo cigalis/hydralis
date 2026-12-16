@@ -1,5 +1,5 @@
 import { InfiniteQueryObserver, MutationObserver, QueryClient } from '@tanstack/query-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 
 import { createClient } from '../client'
 import { defineResource } from '../resource'
@@ -26,6 +26,15 @@ function setup() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return { transport, books, queryClient }
 }
+
+test('only has the queries and mutations of the exposed operations', () => {
+  const readOnly = defineResource<{ item: Book; operations: 'get' }>({ path: '/books' })
+  const books = resourceQueries(createClient({ baseUrl }).resource(readOnly))
+  expectTypeOf(books).toHaveProperty('item')
+  expectTypeOf(books).toHaveProperty('keys')
+  expectTypeOf(books).not.toHaveProperty('list')
+  expectTypeOf(books).not.toHaveProperty('replace')
+})
 
 describe('keys', () => {
   test('item keys use canonical IRIs; list keys sorted queries', () => {

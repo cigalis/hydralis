@@ -1,7 +1,7 @@
 import { HydralisError, NetworkError, TimeoutError, createHttpError } from './errors'
 import { fetchTransport } from './fetch-transport'
 import type { Resource, ResourceTypes } from './resource'
-import { ResourceClient } from './resource-client'
+import { type ExposedResourceClient, ResourceClient } from './resource-client'
 import type {
   HttpMethod,
   RequestBody,
@@ -124,8 +124,8 @@ export class Client<F extends Format = 'jsonld'> {
       : target.href
   }
 
-  /** Typed CRUD operations for one resource. */
-  resource<R extends ResourceTypes>(resource: Resource<R>): ResourceClient<R, F> {
+  /** Typed CRUD operations for one resource: only those it exposes. */
+  resource<R extends ResourceTypes>(resource: Resource<R>): ExposedResourceClient<R, F> {
     return new ResourceClient(this, resource)
   }
 

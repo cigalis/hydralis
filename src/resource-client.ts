@@ -7,6 +7,7 @@ import type {
   ItemOf,
   ListOf,
   Operation,
+  OperationsOf,
   PatchOf,
   Resource,
   ResourceTypes,
@@ -64,6 +65,14 @@ export function isLastJsonPage(
 function isRepeat(page: readonly unknown[], previous: readonly unknown[] | undefined): boolean {
   return previous !== undefined && JSON.stringify(page) === JSON.stringify(previous)
 }
+
+type MethodsOf<O extends Operation> = O | (O extends 'list' ? 'pages' | 'items' : never)
+
+/** A `ResourceClient` with only the methods of the operations the resource exposes. */
+export type ExposedResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> = Omit<
+  ResourceClient<R, F>,
+  Exclude<MethodsOf<Operation>, MethodsOf<OperationsOf<R>>>
+>
 
 export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'> {
   readonly #client: Client<F>

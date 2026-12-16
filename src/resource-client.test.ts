@@ -114,6 +114,25 @@ describe('ResourceClient', () => {
     await expect(resource.delete(1)).rejects.toBeInstanceOf(HydralisError)
   })
 
+  test('only has the methods of the exposed operations', () => {
+    const readOnly = defineResource<{ item: Book; operations: 'get' | 'list' }>({
+      path: '/books',
+      operations: ['get', 'list'],
+    })
+    const resource = createClient({ baseUrl: 'https://api.test' }).resource(readOnly)
+    expectTypeOf(resource).toHaveProperty('get')
+    expectTypeOf(resource).toHaveProperty('items')
+    expectTypeOf(resource).not.toHaveProperty('delete')
+    expectTypeOf(resource).not.toHaveProperty('replace')
+    const writeOnly = createClient({ baseUrl: 'https://api.test' }).resource(
+      defineResource<{ item: Book; operations: 'create' }>({ path: '/books' }),
+    )
+    expectTypeOf(writeOnly).toHaveProperty('create')
+    expectTypeOf(writeOnly).not.toHaveProperty('pages')
+    // @ts-expect-error the runtime list must stay within the declared operations
+    defineResource<{ item: Book; operations: 'get' }>({ path: '/books', operations: ['delete'] })
+  })
+
   test('ids are URL-encoded and default to path/{id}', () => {
     const resource = createClient({ baseUrl: 'https://api.test' }).resource(
       defineResource<{ item: Book }>({ path: '/books' }),

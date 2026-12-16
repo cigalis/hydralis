@@ -58,6 +58,7 @@ export const books = defineResource<{
   write: BookWrite
   patch: BookPatch
   filters: BookFilters
+  operations: 'get' | 'list' | 'create' | 'update' | 'replace' | 'delete'
 }>({
   path: '/books',
   itemPath: '/books/{id}',

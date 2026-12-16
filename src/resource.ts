@@ -10,6 +10,11 @@ export interface ResourceTypes {
   patch?: object
   /** Query parameters of the collection, keyed by their exact names (`'order[title]'`). */
   filters?: object
+  /**
+   * Operations the API exposes, as a union (`'get' | 'list'`). The client then only has those
+   * methods. Defaults to all of them.
+   */
+  operations?: Operation
 }
 
 import type { StandardSchemaV1 } from './schema'
@@ -40,8 +45,8 @@ export interface Resource<R extends ResourceTypes = ResourceTypes> {
   readonly path: string
   /** Item path template with an `{id}` placeholder. Defaults to `${path}/{id}`. */
   readonly itemPath?: string
-  /** Operations the API exposes. Defaults to all of them. */
-  readonly operations?: readonly Operation[]
+  /** Operations the API exposes, checked before each request. Defaults to all of them. */
+  readonly operations?: readonly OperationsOf<R>[]
   /** Runtime validation. See `ResourceSchemas`. */
   readonly schemas?: ResourceSchemas
   /** Type carrier only; never set at runtime. */
@@ -59,6 +64,10 @@ export type PatchOf<R extends ResourceTypes> = R['patch'] extends object
 export type FiltersOf<R extends ResourceTypes> = R['filters'] extends object
   ? R['filters']
   : Record<string, unknown>
+
+export type OperationsOf<R extends ResourceTypes> = R['operations'] extends Operation
+  ? R['operations']
+  : Operation
 
 export function defineResource<R extends ResourceTypes>(
   resource: Omit<Resource<R>, 'types'>,
