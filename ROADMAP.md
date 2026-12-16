@@ -153,12 +153,11 @@ These come from API Platform core v5.0.14 source and tests.
 - `.release-please-manifest.json` starting at `0.0.0`.
 - `release.yml`:
   1. Run release-please-action@v5.
-  2. If a release was created, on Node 26 with `id-token: write`: install, test and build, then `pnpm publish`.
+  2. If a release was created, on Node 26 with `id-token: write`: install, test and build, then `npm publish` (npm handles OIDC natively).
 - `CONTRIBUTING.md` documents the manual steps for the maintainer:
   1. The first publish is manual, because trusted publishing requires the package to exist.
   2. Register the trusted publisher on npmjs.com, pointing at `release.yml`. **Tick "allow npm publish".** The first trusted publish must happen within 2 days.
   3. Enable "require 2FA and disallow tokens".
-- Risk: npm's trusted-publishing minimum (npm ≥ 11.5.1) may also apply when pnpm publishes. Fall back to `npm publish` if pnpm's OIDC path fails.
 
 ### 3. `docs: add the VitePress documentation site`
 
