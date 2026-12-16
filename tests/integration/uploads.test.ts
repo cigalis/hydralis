@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { createClient, defineResource, presignedUpload, toFormData } from '../../src'
 import { api, baseUrl, send } from './api'
 
 describe('uploads', () => {
@@ -40,5 +41,25 @@ describe('uploads', () => {
     const document = await send('POST', '/documents', { key, filename: 'report.txt' })
     expect(document.status).toBe(201)
     expect(document.body).toMatchObject({ '@type': 'Document', key, filename: 'report.txt' })
+  })
+
+  it('uploads with the library: multipart and presigned', async () => {
+    const client = createClient({ baseUrl })
+    const media = client.resource(
+      defineResource<{ item: { contentUrl: string } }>({ path: '/media_objects' }),
+    )
+    const created = await media.create(
+      toFormData({ file: new File(['lib multipart'], 'lib.txt', { type: 'text/plain' }) }),
+    )
+    expect(created.contentUrl).toMatch(/^\/media\/lib-.+\.txt$/)
+
+    const file = new File(['lib S3'], 'lib.txt', { type: 'text/plain' })
+    const { key } = await presignedUpload(client, file, { presign: '/uploads/presign' })
+    const documents = client.resource(
+      defineResource<{ item: { key: string }; write: { key: string; filename: string } }>({
+        path: '/documents',
+      }),
+    )
+    expect(await documents.create({ key: String(key), filename: 'lib.txt' })).toMatchObject({ key })
   })
 })

@@ -172,9 +172,13 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     for await (const page of this.pages(query, options)) yield* page.member
   }
 
-  async create(body: WriteOf<R>, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
+  /** `POST`. Pass a `FormData` (see `toFormData()`) for multipart operations; it skips the `write` schema. */
+  async create(body: WriteOf<R> | FormData, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('create')
-    const payload = await parseWith(this.#resource.schemas?.write, body, 'request')
+    const payload =
+      body instanceof FormData
+        ? body
+        : await parseWith(this.#resource.schemas?.write, body, 'request')
     return this.#item(
       await this.#client.request({
         ...options,
