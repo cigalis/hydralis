@@ -6,7 +6,6 @@ services:
     ports:
       - '8080:8080'
     environment:
-      S3_ENDPOINT: http://garage:3900
       # Presigned URLs are signed for this host, so it must be the one the test runner reaches.
       S3_PUBLIC_ENDPOINT: http://localhost:3900
     depends_on:
