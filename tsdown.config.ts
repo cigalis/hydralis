@@ -1,7 +1,12 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: { index: 'src/index.ts' },
+  entry: {
+    index: 'src/index.ts',
+    axios: 'src/adapters/axios.ts',
+    ky: 'src/adapters/ky.ts',
+    ofetch: 'src/adapters/ofetch.ts',
+  },
   platform: 'neutral',
   target: 'es2022',
   dts: true,

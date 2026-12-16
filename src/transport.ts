@@ -5,13 +5,22 @@ export interface UploadProgress {
   total?: number
 }
 
+/** Request bodies a transport must accept. JSON is already serialized to a string. */
+export type RequestBody =
+  | string
+  | FormData
+  | Blob
+  | URLSearchParams
+  | ArrayBuffer
+  | ArrayBufferView<ArrayBuffer>
+
 /** What the client hands to a transport. The body is already serialized. */
 export interface TransportRequest {
   method: HttpMethod
   /** Absolute URL. */
   url: string
   headers: Headers
-  body?: string | FormData | Blob
+  body?: RequestBody
   signal?: AbortSignal
   /** Only called by transports that can report upload progress. */
   onUploadProgress?: (progress: UploadProgress) => void
