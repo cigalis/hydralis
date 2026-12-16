@@ -1,5 +1,7 @@
 import { NetworkError, TimeoutError, createHttpError } from './errors'
 import { fetchTransport } from './fetch-transport'
+import type { Resource, ResourceTypes } from './resource'
+import { ResourceClient } from './resource-client'
 import type {
   HttpMethod,
   Transport,
@@ -35,12 +37,12 @@ export interface PaginationNames {
   partial: string
 }
 
-export interface ClientOptions {
+export interface ClientOptions<F extends Format = Format> {
   /** API origin, optionally with a path prefix: `https://api.example.com`. IRIs resolve against it. */
   baseUrl: string
   transport?: Transport
   /** `jsonld` (default) or plain `json`. */
-  format?: Format
+  format?: F
   headers?: HeadersInit
   interceptors?: { request?: RequestInterceptor[]; response?: ResponseInterceptor[] }
   /** Default timeout in ms for every request. */
@@ -81,17 +83,17 @@ const MEDIA_TYPES: Record<Format, string> = {
 const IDEMPOTENT = new Set<HttpMethod>(['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'])
 const RETRYABLE_STATUS = new Set([429, 503])
 
-export class Client {
+export class Client<F extends Format = 'jsonld'> {
   readonly baseUrl: string
-  readonly format: Format
+  readonly format: F
   readonly pagination: PaginationNames
-  readonly #options: ClientOptions
+  readonly #options: ClientOptions<F>
   readonly #transport: Transport
 
-  constructor(options: ClientOptions) {
+  constructor(options: ClientOptions<F>) {
     this.#options = options
     this.baseUrl = options.baseUrl
-    this.format = options.format ?? 'jsonld'
+    this.format = options.format ?? ('jsonld' as F)
     this.#transport = options.transport ?? fetchTransport()
     this.pagination = {
       page: 'page',
@@ -113,6 +115,11 @@ export class Client {
     return target.origin === new URL(this.baseUrl).origin
       ? `${target.pathname}${target.search}${target.hash}`
       : target.href
+  }
+
+  /** Typed CRUD operations for one resource. */
+  resource<R extends ResourceTypes>(resource: Resource<R>): ResourceClient<R, F> {
+    return new ResourceClient(this, resource)
   }
 
   /** Sends a request and returns the parsed body. */
@@ -230,7 +237,7 @@ export class Client {
   }
 }
 
-export function createClient(options: ClientOptions): Client {
+export function createClient<F extends Format = 'jsonld'>(options: ClientOptions<F>): Client<F> {
   return new Client(options)
 }
 
