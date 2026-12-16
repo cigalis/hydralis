@@ -147,6 +147,7 @@ export const isHydralisError = (e: unknown): e is HydralisError =>
     'NetworkError',
     'TimeoutError',
     'UnsupportedInFormatError',
+    'SchemaError',
   ])
 export const isHttpError = (e: unknown): e is HttpError =>
   hasName(e, ['HttpError', 'ValidationError'])

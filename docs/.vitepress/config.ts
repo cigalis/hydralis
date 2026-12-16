@@ -17,6 +17,7 @@ export default defineConfig({
           { text: 'CRUD', link: '/guide/resources' },
           { text: 'Pagination', link: '/guide/pagination' },
           { text: 'Errors', link: '/guide/errors' },
+          { text: 'Validation', link: '/guide/validation' },
           { text: 'Transports', link: '/guide/transports' },
           { text: 'Code generation', link: '/guide/codegen' },
           { text: 'TanStack Query', link: '/guide/tanstack' },
