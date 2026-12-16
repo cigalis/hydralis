@@ -24,6 +24,11 @@ describe('toFormData', () => {
     expect(form.has('skip')).toBe(false)
     expect(form.get('n')).toBe('1')
   })
+
+  test('indexes arrays of objects so PHP keeps each object whole', () => {
+    const form = toFormData({ tags: [{ a: 1, b: 2 }, { a: 3 }] })
+    expect([...form.keys()]).toEqual(['tags[0][a]', 'tags[0][b]', 'tags[1][a]'])
+  })
 })
 
 // Resolves after 30 ms unless aborted first.

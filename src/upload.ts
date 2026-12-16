@@ -3,8 +3,8 @@ import type { UploadProgress } from './transport'
 
 /**
  * Builds a `multipart/form-data` body, as VichUploader and API Platform multipart operations expect.
- * Blobs and Files are appended as files; arrays as `key[]`; nested objects as `key[sub]`; dates as
- * ISO strings; `null` and `undefined` are skipped.
+ * Blobs and Files are appended as files; arrays as `key[]`, or `key[0][sub]` when they hold objects;
+ * nested objects as `key[sub]`; dates as ISO strings; `null` and `undefined` are skipped.
  */
 export function toFormData(fields: Record<string, unknown>): FormData {
   const form = new FormData()
@@ -16,11 +16,23 @@ function append(form: FormData, key: string, value: unknown): void {
   if (value === null || value === undefined) return
   if (value instanceof Blob) form.append(key, value)
   else if (value instanceof Date) form.append(key, value.toISOString())
-  else if (Array.isArray(value)) for (const v of value) append(form, `${key}[]`, v)
-  else if (typeof value === 'object') {
+  else if (Array.isArray(value)) {
+    // PHP starts a new element at every `key[]`, so `key[][a]&key[][b]` would split one object in two.
+    const indexed = value.some(isNested)
+    value.forEach((v, i) => append(form, indexed ? `${key}[${i}]` : `${key}[]`, v))
+  } else if (typeof value === 'object') {
     for (const [sub, v] of Object.entries(value)) append(form, `${key}[${sub}]`, v)
     // oxlint-disable-next-line typescript/no-base-to-string -- objects are handled above
   } else form.append(key, String(value))
+}
+
+function isNested(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !(value instanceof Blob) &&
+    !(value instanceof Date)
+  )
 }
 
 /** What the backend answers when asked to sign an upload. */
