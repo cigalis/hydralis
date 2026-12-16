@@ -8,6 +8,7 @@ export default defineConfig({
     ky: 'src/adapters/ky.ts',
     ofetch: 'src/adapters/ofetch.ts',
     cli: 'src/cli/index.ts',
+    tanstack: 'src/tanstack/index.ts',
   },
   platform: 'neutral',
   target: 'es2022',

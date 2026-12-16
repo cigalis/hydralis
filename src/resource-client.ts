@@ -58,6 +58,29 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     this.#resource = resource
   }
 
+  /** Collection path of the resource. */
+  get path(): string {
+    return this.#resource.path
+  }
+
+  get format(): F {
+    return this.#client.format
+  }
+
+  /** Canonical IRI of an item (`/books/1`), whether given an id, an IRI or an absolute URL. */
+  iri(id: Identifier): string {
+    return this.#client.toIri(this.itemPath(id))
+  }
+
+  /** Fetches one page by URL, typically a `view.next` link. Links to another origin are refused. */
+  async page(url: string, options?: CallOptions): Promise<Collection<ItemIn<F, ListOf<R>>>> {
+    // Default headers and interceptors (credentials) must not leak to another host.
+    if (this.#client.resolve(url).origin !== new URL(this.#client.baseUrl).origin) {
+      throw new HydralisError(`Refusing to follow a pagination link to another origin: ${url}`)
+    }
+    return toCollection(await this.#client.request({ ...options, url }))
+  }
+
   /** The URL path of one item: IRIs pass through, ids fill the `{id}` placeholder. */
   itemPath(id: Identifier): string {
     const value = String(id)
@@ -136,11 +159,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
       const next = nextPage(collection)
       if (next === undefined || seen.has(next)) return
       seen.add(next)
-      // Default headers and interceptors (credentials) must not leak to another host.
-      if (this.#client.resolve(next).origin !== new URL(this.#client.baseUrl).origin) {
-        throw new HydralisError(`Refusing to follow a pagination link to another origin: ${next}`)
-      }
-      collection = toCollection(await this.#client.request({ ...call, url: next }))
+      collection = await this.page(next, call)
     }
   }
 

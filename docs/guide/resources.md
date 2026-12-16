@@ -32,6 +32,8 @@ Platform reads them:
 | Input                                                        | Query string                 |
 | ------------------------------------------------------------ | ---------------------------- |
 | `{ 'order[title]': 'asc' }` or `{ order: { title: 'asc' } }` | `order[title]=asc`           |
+| `{ order: { author: { name: 'asc' } } }`                     | `order[author.name]=asc`     |
+| `{ 'author.name': 'Herbert' }` (nested property filter)      | `author.name=Herbert`        |
 | `{ genre: ['sf', 'fantasy'] }`                               | `genre[]=sf&genre[]=fantasy` |
 | `{ 'price[between]': [10, 20] }`                             | `price[between]=10..20`      |
 | `{ 'publishedAt[after]': new Date(...) }`                    | ISO 8601 date                |
