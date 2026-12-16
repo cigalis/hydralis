@@ -6,22 +6,18 @@ use App\Entity\Author;
 use App\Entity\Book;
 use App\Entity\Review;
 use App\Enum\Genre;
-use AsyncAws\S3\S3Client;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Recreates the database with a deterministic data set and makes sure the upload bucket exists.
+ * Recreates the database with a deterministic data set. Garage creates the upload bucket itself.
  */
 #[AsCommand('app:seed')]
 final class SeedCommand
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
-        #[Autowire(service: 'app.s3.internal')] private readonly S3Client $s3,
-        #[Autowire(env: 'S3_BUCKET')] private readonly string $bucket,
     ) {
     }
 
@@ -65,10 +61,6 @@ final class SeedCommand
         }
 
         $this->em->flush();
-
-        if (!$this->s3->bucketExists(['Bucket' => $this->bucket])->isSuccess()) {
-            $this->s3->createBucket(['Bucket' => $this->bucket]);
-        }
 
         return 0;
     }
