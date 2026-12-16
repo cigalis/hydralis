@@ -12,6 +12,7 @@ export default defineConfig({
         text: 'Guide',
         items: [
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Client', link: '/guide/client' },
           { text: 'Items, collections and resources', link: '/guide/types' },
           { text: 'Errors', link: '/guide/errors' },
         ],
