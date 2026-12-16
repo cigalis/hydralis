@@ -4,6 +4,7 @@ import type { Resource, ResourceTypes } from './resource'
 import { ResourceClient } from './resource-client'
 import type {
   HttpMethod,
+  RequestBody,
   Transport,
   TransportRequest,
   TransportResponse,
@@ -22,11 +23,11 @@ export type ResponseInterceptor = (
 
 export interface RetryOptions {
   /** Number of retries after the first attempt. Default: 0. */
-  retries?: number
+  retries?: number | undefined
   /** First backoff delay in ms, doubled on each retry. Default: 300. */
-  baseDelay?: number
+  baseDelay?: number | undefined
   /** Maximum delay in ms, also caps `Retry-After`. Default: 10 000. */
-  maxDelay?: number
+  maxDelay?: number | undefined
 }
 
 /** Names of the pagination query parameters, if the API renamed them. */
@@ -38,36 +39,39 @@ export interface PaginationNames {
 }
 
 export interface ClientOptions<F extends Format = Format> {
-  /** API origin, optionally with a path prefix: `https://api.example.com`. IRIs resolve against it. */
+  /**
+   * API origin: `https://api.example.com`. IRIs and resource paths resolve against it, so they must
+   * include any route prefix (`/api/books`), as API Platform IRIs do.
+   */
   baseUrl: string
-  transport?: Transport
+  transport?: Transport | undefined
   /** `jsonld` (default) or plain `json`. */
-  format?: F
-  headers?: HeadersInit
-  interceptors?: { request?: RequestInterceptor[]; response?: ResponseInterceptor[] }
+  format?: F | undefined
+  headers?: HeadersInit | undefined
+  interceptors?: { request?: RequestInterceptor[]; response?: ResponseInterceptor[] } | undefined
   /** Default timeout in ms for every request. */
-  timeout?: number
+  timeout?: number | undefined
   /** Default retry policy for idempotent requests. Off by default. */
-  retry?: RetryOptions
-  pagination?: Partial<PaginationNames>
+  retry?: RetryOptions | undefined
+  pagination?: Partial<PaginationNames> | undefined
 }
 
 export type QueryParams = Record<string, unknown>
 
 export interface RequestOptions {
-  method?: HttpMethod
+  method?: HttpMethod | undefined
   /** An IRI, a path (`/books`) or an absolute URL. */
   url: string
-  query?: string | URLSearchParams
+  query?: string | URLSearchParams | undefined
   /** Serialized as JSON unless it is a `FormData`, a `Blob` or a string. */
   body?: unknown
-  headers?: HeadersInit
-  signal?: AbortSignal
-  timeout?: number
-  retry?: RetryOptions | false
+  headers?: HeadersInit | undefined
+  signal?: AbortSignal | undefined
+  timeout?: number | undefined
+  retry?: RetryOptions | false | undefined
   /** Skip the client's interceptors and default headers (e.g. for a presigned S3 upload). */
-  skipInterceptors?: boolean
-  onUploadProgress?: (progress: UploadProgress) => void
+  skipInterceptors?: boolean | undefined
+  onUploadProgress?: (progress: UploadProgress) => void | undefined
 }
 
 export interface ClientResponse<T> {
@@ -161,25 +165,26 @@ export class Client<F extends Format = 'jsonld'> {
       for (const [key, value] of query) url.searchParams.append(key, value)
     }
     const headers = new Headers(options.skipInterceptors ? undefined : this.#options.headers)
+    // The content type depends on the body: a client-wide default must not override it.
+    headers.delete('content-type')
     if (!options.skipInterceptors && !headers.has('accept'))
       headers.set('accept', MEDIA_TYPES[this.format])
     const { body } = options
-    let payload: string | FormData | Blob | undefined
-    if (
-      body === undefined ||
-      typeof body === 'string' ||
-      body instanceof FormData ||
-      body instanceof Blob
-    ) {
+    if (body !== undefined && (method === 'GET' || method === 'HEAD')) {
+      throw new TypeError(`A ${method} request cannot have a body`)
+    }
+    let payload: RequestBody | undefined
+    if (body === undefined || isRawBody(body)) {
       payload = body
     } else {
       payload = JSON.stringify(body)
-      if (!headers.has('content-type')) {
-        headers.set(
-          'content-type',
-          method === 'PATCH' ? 'application/merge-patch+json' : MEDIA_TYPES[this.format],
-        )
-      }
+    }
+    // Objects and strings are JSON: merge patch for PATCH, the format's media type otherwise.
+    if (typeof payload === 'string') {
+      headers.set(
+        'content-type',
+        method === 'PATCH' ? 'application/merge-patch+json' : MEDIA_TYPES[this.format],
+      )
     }
     new Headers(options.headers).forEach((value, key) => headers.set(key, value))
     return {
@@ -241,6 +246,16 @@ export function createClient<F extends Format = 'jsonld'>(options: ClientOptions
   return new Client(options)
 }
 
+function isRawBody(body: unknown): body is Exclude<RequestBody, string> {
+  return (
+    body instanceof FormData ||
+    body instanceof Blob ||
+    body instanceof URLSearchParams ||
+    body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body)
+  )
+}
+
 function parseBody(response: TransportResponse): unknown {
   if (response.body === '') return undefined
   const type = response.headers.get('content-type') ?? ''
@@ -265,14 +280,17 @@ function retryAfter(headers: Headers): number | undefined {
 function sleep(ms: number, max: number, signal: AbortSignal | undefined): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(signal.reason)
-    const timer = setTimeout(resolve, Math.min(ms, max))
-    signal?.addEventListener(
-      'abort',
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    const timer = setTimeout(
       () => {
-        clearTimeout(timer)
-        reject(signal.reason)
+        signal?.removeEventListener('abort', onAbort)
+        resolve()
       },
-      { once: true },
+      Math.min(ms, max),
     )
+    signal?.addEventListener('abort', onAbort, { once: true })
   })
 }

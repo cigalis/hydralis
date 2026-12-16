@@ -4,8 +4,9 @@ import type { PaginationQuery } from './resource-client'
 /**
  * Serializes query parameters the way API Platform (PHP) reads them.
  *
- * - Keys are sent as given (`'order[title]'`, `'price[gt]'`), or built from nested objects
- *   (`{ order: { title: 'asc' } }` → `order[title]=asc`).
+ * - Keys are sent as given (`'order[title]'`, `'author.name'`), or built from nested objects
+ *   (`{ order: { title: 'asc' } }` → `order[title]=asc`; `{ order: { author: { name: 'asc' } } }` →
+ *   `order[author.name]=asc`). Use a dotted key for nested property filters: `{ 'author.name': 'x' }`.
  * - Arrays repeat the key, with `[]` appended when the key has no brackets (`genre[]=a&genre[]=b`).
  *   Under a `[between]` key, a two-item array becomes `a..b`.
  * - Dates become ISO strings, booleans `true`/`false`; `undefined` and `null` are skipped.
@@ -26,7 +27,11 @@ function append(params: URLSearchParams, key: string, value: unknown): void {
         if (item !== undefined && item !== null) params.append(arrayKey, scalar(item))
     }
   } else if (typeof value === 'object' && !(value instanceof Date)) {
-    for (const [sub, v] of Object.entries(value)) append(params, `${key}[${sub}]`, v)
+    // One bracket level (`order[title]`), then API Platform's dotted property paths (`order[author.name]`).
+    const nested = key.endsWith(']')
+    for (const [sub, v] of Object.entries(value)) {
+      append(params, nested ? `${key.slice(0, -1)}.${sub}]` : `${key}[${sub}]`, v)
+    }
   } else params.append(key, scalar(value))
 }
 
