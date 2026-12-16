@@ -18,12 +18,12 @@ export type ItemIn<F extends Format, T> = F extends 'json' ? T : Item<T>
 
 /** API Platform's pagination parameters. Renamed parameters are mapped by the client's `pagination` option. */
 export interface PaginationQuery {
-  page?: number
-  itemsPerPage?: number
+  page?: number | undefined
+  itemsPerPage?: number | undefined
   /** Enable or disable pagination (needs `pagination_client_enabled`). */
-  pagination?: boolean
+  pagination?: boolean | undefined
   /** Partial pagination (needs `pagination_client_partial`). */
-  partial?: boolean
+  partial?: boolean | undefined
 }
 
 export type ListQuery<R extends ResourceTypes> = FiltersOf<R> & PaginationQuery
@@ -39,9 +39,9 @@ export interface PaginateOptions extends CallOptions {
    * `page` (default) follows `view.next`, or counts pages in `json` format.
    * `cursor` follows `view.next` until an empty page; JSON-LD only.
    */
-  mode?: 'page' | 'cursor'
+  mode?: 'page' | 'cursor' | undefined
   /** Page size the API uses when the query sets none. Only needed in `json` format. Default: 30. */
-  defaultItemsPerPage?: number
+  defaultItemsPerPage?: number | undefined
 }
 
 /** URL of the next page, or `undefined` on the last page. An empty page is always the last one. */
@@ -72,7 +72,7 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     const names = this.#client.pagination
     const mapped: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(query)) {
-      mapped[key in names ? names[key as keyof typeof names] : key] = value
+      mapped[Object.hasOwn(names, key) ? names[key as keyof typeof names] : key] = value
     }
     return serializeQuery(mapped)
   }
@@ -109,11 +109,24 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     if (this.#client.format === 'json') {
       if (mode === 'cursor')
         throw new UnsupportedInFormatError('Cursor pagination needs the JSON-LD format')
-      const size = query?.itemsPerPage ?? defaultItemsPerPage
+      // Without pagination the server returns everything at once.
+      if (query?.pagination === false) {
+        yield await this.list(query, call)
+        return
+      }
+      // The server may clamp the page size: a page shorter than the requested size only ends the
+      // iteration if it is also shorter than the first page. An empty page always ends it.
+      let size = query?.itemsPerPage ?? defaultItemsPerPage
       for (let page = query?.page ?? 1; ; page++) {
         const collection = await this.list({ ...query, page }, call)
+        const count = collection.member.length
+        if (count === 0) {
+          if (page === (query?.page ?? 1)) yield collection
+          return
+        }
         yield collection
-        if (collection.member.length < size) return
+        if (page === (query?.page ?? 1)) size = Math.min(size, count)
+        else if (count < size) return
       }
     }
     let collection = await this.list(query, call)
@@ -123,6 +136,10 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
       const next = nextPage(collection)
       if (next === undefined || seen.has(next)) return
       seen.add(next)
+      // Default headers and interceptors (credentials) must not leak to another host.
+      if (this.#client.resolve(next).origin !== new URL(this.#client.baseUrl).origin) {
+        throw new HydralisError(`Refusing to follow a pagination link to another origin: ${next}`)
+      }
       collection = toCollection(await this.#client.request({ ...call, url: next }))
     }
   }

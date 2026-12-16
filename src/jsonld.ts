@@ -1,10 +1,13 @@
+import { UnsupportedInFormatError } from './errors'
+
 declare const iriTarget: unique symbol
 
 /**
  * An IRI (`/books/1`) pointing to a resource of type `T`.
  * A plain string is assignable to it; `T` only carries the target type.
  */
-export type Iri<T = unknown> = string & { readonly [iriTarget]?: T }
+// oxlint-disable-next-line typescript/no-explicit-any -- an untyped IRI must be assignable to any `Iri<T>`
+export type Iri<T = any> = string & { readonly [iriTarget]?: T }
 
 /** JSON-LD metadata API Platform adds to every item. */
 export interface JsonLdMeta<T = unknown> {
@@ -102,11 +105,21 @@ export function isIri(value: unknown): value is Iri {
   return typeof value === 'string'
 }
 
+/** `true` when the relation is an embedded object rather than an IRI. */
 export function isEmbedded<T>(ref: Ref<T>): ref is Item<T> {
-  return typeof ref === 'object' && ref !== null && '@id' in ref
+  return typeof ref === 'object' && ref !== null
 }
 
-/** Returns the IRI of a relation, whether it is an IRI or an embedded item. */
+/**
+ * Returns the IRI of a relation, whether it is an IRI or an embedded item.
+ * Throws for an embedded object without `@id` (plain `json` format).
+ */
 export function iriOf<T>(ref: Ref<T>): Iri<T> {
-  return isEmbedded(ref) ? ref['@id'] : ref
+  if (!isEmbedded(ref)) return ref
+  if (typeof ref['@id'] !== 'string') {
+    throw new UnsupportedInFormatError(
+      'This embedded relation has no @id: IRIs need the JSON-LD format',
+    )
+  }
+  return ref['@id']
 }
