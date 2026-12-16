@@ -30,6 +30,26 @@ jobs:
           name: dist
           path: dist
 
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose -f tests/api/compose.yaml up -d --wait --build
+      - run: pnpm test:integration
+      - run: pnpm api:export
+      - name: Fail if the golden fixtures drifted
+        run: git diff --exit-code tests/fixtures/api
+      - if: failure()
+        run: docker compose -f tests/api/compose.yaml logs
+      - if: always()
+        run: docker compose -f tests/api/compose.yaml down -v
+
   smoke:
     needs: check
     runs-on: ubuntu-latest

@@ -1,0 +1,5 @@
+vendor/
+var/
+public/bundles/
+public/media/
+.env.local
