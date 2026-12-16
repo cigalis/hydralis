@@ -17,6 +17,7 @@ export default defineConfig({
           { text: 'CRUD', link: '/guide/resources' },
           { text: 'Pagination', link: '/guide/pagination' },
           { text: 'Errors', link: '/guide/errors' },
+          { text: 'Transports', link: '/guide/transports' },
         ],
       },
       {

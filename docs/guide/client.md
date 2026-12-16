@@ -60,6 +60,4 @@ headers, for example to upload a file to a presigned S3 URL.
 
 ## Transports
 
-A transport sends one request and returns `{ status, headers, body }` with the
-raw body text. The default is `fetchTransport()`, which takes an optional
-`fetch` implementation.
+See [Transports](./transports) to use axios, ky or ofetch instead of `fetch`.
