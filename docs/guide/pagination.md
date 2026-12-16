@@ -1,0 +1,61 @@
+# Pagination
+
+## One page
+
+`list()` returns one page. Its `view` holds the links API Platform sends:
+`first`, `last`, `previous` and `next`.
+
+```ts
+const page = await books.list({ page: 2, itemsPerPage: 10 })
+page.totalItems // missing with partial pagination
+page.view?.next // '/books?page=3'
+```
+
+## Every page
+
+```ts
+for await (const page of books.pages({ itemsPerPage: 50 })) {
+  render(page.member)
+}
+
+for await (const book of books.items({ 'order[title]': 'asc' })) {
+  console.log(book.title)
+}
+```
+
+`pages()` follows `view.next` and stops when:
+
+- there is no `view` (a single page) or no `next` link;
+- a page is empty. With cursor and partial pagination, API Platform always
+  sends `next` on a non-empty page, so an empty page is the only reliable end;
+- a `next` link repeats.
+
+Use `nextPage(collection)` to get the next link yourself: it returns
+`undefined` on an empty page.
+
+## Cursor pagination
+
+```ts
+for await (const page of reviews.pages({ 'order[id]': 'desc' }, { mode: 'cursor' })) {
+  // ...
+}
+```
+
+Cursor links are opaque: Hydralis follows them as they are.
+
+## Renamed parameters
+
+If the API renamed the pagination parameters, tell the client:
+
+```ts
+createClient({ baseUrl, pagination: { page: 'p', itemsPerPage: 'size' } })
+```
+
+`list({ page: 2 })` then sends `p=2`.
+
+## Plain JSON format
+
+Plain JSON collections have no links. Hydralis counts pages and stops on a page
+shorter than `itemsPerPage`. Pass `defaultItemsPerPage` if the API's page size
+is not 30 and the query sets none. Cursor pagination needs JSON-LD and throws
+`UnsupportedInFormatError`.
