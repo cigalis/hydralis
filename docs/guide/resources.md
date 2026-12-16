@@ -42,3 +42,26 @@ Platform reads them:
 
 With `format: 'json'`, items have no `@id` or `@type`, and collections are plain
 arrays, returned as `{ member }` without `totalItems` or pagination links.
+
+## Query builder
+
+`query(resource)` builds the same object with checks on every filter name and
+value, based on the resource's `filters` type.
+
+```ts
+import { query } from '@cigalis/hydralis'
+
+const q = query(bookResource)
+  .where('title', 'dune')
+  .order('title', 'asc') // order[title]=asc
+  .compare('price', 'between', '10..20') // price[between]=10..20
+  .compare('publishedAt', 'after', new Date('2020-01-01'))
+  .exists('isbn') // exists[isbn]=true
+  .where('page', 2)
+  .build()
+
+await books.list(q)
+```
+
+`order()`, `compare()` and `exists()` only accept fields the resource declares
+for that filter. `raw(key, value)` sets any parameter without checks.
