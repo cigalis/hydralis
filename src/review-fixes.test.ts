@@ -93,6 +93,14 @@ test('pagination links to another origin are refused', async () => {
   await expect(collect(resource.pages())).rejects.toBeInstanceOf(HydralisError)
 })
 
+test('ids and IRIs on another origin are refused before sending', async () => {
+  const transport = mockTransport()
+  const resource = createClient({ baseUrl, transport }).resource(items)
+  await expect(resource.get('//evil.test/steal')).rejects.toBeInstanceOf(HydralisError)
+  await expect(resource.delete('https://evil.test/items/1')).rejects.toBeInstanceOf(HydralisError)
+  expect(transport.calls).toHaveLength(0)
+})
+
 test('prototype keys are not mistaken for pagination names', () => {
   const resource = createClient({ baseUrl }).resource(items)
   expect(resource.listQuery({ constructor: 'x' }).toString()).toBe('constructor=x')

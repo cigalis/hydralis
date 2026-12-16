@@ -15,7 +15,8 @@ await books.delete(1)
 ```
 
 - Ids fill the resource's `itemPath` template (`/books/{id}` by default) and
-  are URL-encoded. IRIs and absolute URLs pass through.
+  are URL-encoded. IRIs and absolute URLs pass through, but a URL on another
+  origin than `baseUrl` throws instead of sending your credentials there.
 - `update()` sends `application/merge-patch+json`: only the given fields change.
 - `replace()` sends `PUT`. API Platform only exposes it when the resource enables
   the `Put` operation, and it replaces the whole item.

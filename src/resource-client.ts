@@ -75,10 +75,6 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
 
   /** Fetches one page by URL, typically a `view.next` link. Links to another origin are refused. */
   async page(url: string, options?: CallOptions): Promise<Collection<ItemIn<F, ListOf<R>>>> {
-    // Default headers and interceptors (credentials) must not leak to another host.
-    if (this.#client.resolve(url).origin !== new URL(this.#client.baseUrl).origin) {
-      throw new HydralisError(`Refusing to follow a pagination link to another origin: ${url}`)
-    }
     return this.#collection(await this.#client.request({ ...options, url }))
   }
 
