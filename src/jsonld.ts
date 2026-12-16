@@ -93,10 +93,6 @@ export function toCollection<T>(payload: unknown): Collection<T> {
   return out as unknown as Collection<T>
 }
 
-export function isIri(value: unknown): value is Iri {
-  return typeof value === 'string'
-}
-
 /** `true` when the relation is an embedded object rather than an IRI. */
 export function isEmbedded<T>(ref: Ref<T>): ref is Item<T> {
   return typeof ref === 'object' && ref !== null

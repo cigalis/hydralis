@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { createClient } from './client'
 import { HydralisError, UnsupportedInFormatError } from './errors'
-import { type Iri, iriOf, isEmbedded, isIri } from './jsonld'
+import { type Iri, iriOf, isEmbedded } from './jsonld'
 import { serializeQuery } from './query'
 import { defineResource } from './resource'
 import { mockTransport } from './testing/mock-transport'
@@ -130,8 +130,8 @@ describe('refs', () => {
   })
 
   test('an untyped IRI is assignable to a typed one', () => {
-    const value: unknown = '/authors/1'
-    const typed: Iri<{ name: string }> | undefined = isIri(value) ? value : undefined
+    const value: string = '/authors/1'
+    const typed: Iri<{ name: string }> = value
     expect(typed).toBe('/authors/1')
   })
 })
