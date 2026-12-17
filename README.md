@@ -3,9 +3,6 @@
 Framework-agnostic TypeScript client for [API Platform](https://api-platform.com)
 JSON-LD/Hydra APIs.
 
-> **Status:** under active development, not published yet. See the
-> [roadmap](ROADMAP.md).
-
 - Typed `Item<T>` and `Collection<T>`, with page and cursor pagination.
 - Typed filters and typed errors (validation violations included).
 - Types generated from your API's OpenAPI and Hydra documentation (`hydralis generate`).
