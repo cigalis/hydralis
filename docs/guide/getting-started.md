@@ -12,6 +12,15 @@
 pnpm add @cigalis/hydralis
 ```
 
+## Agent skill
+
+Coding agents (Claude Code, Codex, Cursor...) can learn Hydralis from its
+[skill](https://github.com/cigalis/hydralis/tree/main/skills/hydralis):
+
+```sh
+npx skills add cigalis/hydralis
+```
+
 ## A first example
 
 Say your API Platform app exposes a `Book` resource at `/api/books`, behind a

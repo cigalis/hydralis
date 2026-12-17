@@ -17,6 +17,9 @@ descriptions, issues, changelog.
 ## Agent instructions
 
 - Agent rules live in this file, `AGENTS.md`.
+- `skills/hydralis/SKILL.md` is the skill shipped to the library's users
+  (`npx skills add cigalis/hydralis`), not a rule for contributors. Update it
+  when a change makes one of its examples or rules wrong.
 - Do **not** create `CLAUDE.md` or any other agent-specific instruction file
   (`.cursorrules`, `GEMINI.md`, `copilot-instructions.md`, ...). Add rules here.
 

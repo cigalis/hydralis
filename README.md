@@ -13,6 +13,14 @@ JSON-LD/Hydra APIs.
 
 https://cigalis.github.io/hydralis/
 
+## Agent skill
+
+Teach your coding agent (Claude Code, Codex, Cursor...) to use Hydralis:
+
+```sh
+npx skills add cigalis/hydralis
+```
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).

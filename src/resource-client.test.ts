@@ -1,10 +1,11 @@
-import { describe, expect, expectTypeOf, test } from 'vitest'
+import { describe, expect, expectTypeOf, test, vi } from 'vitest'
 
 import { createClient } from './client'
 import { HydralisError } from './errors'
 import type { Collection, Item } from './jsonld'
 import { defineResource } from './resource'
 import { mockTransport } from './testing/mock-transport'
+import type { UploadProgress } from './transport'
 
 interface Book {
   id: number
@@ -61,6 +62,14 @@ describe('ResourceClient', () => {
       p: '2',
       itemsPerPage: '5',
     })
+  })
+
+  test('create passes onUploadProgress to the transport', async () => {
+    const transport = mockTransport().on('POST', '/books', { status: 201, body: book })
+    const resource = createClient({ baseUrl: 'https://api.test', transport }).resource(books)
+    const onUploadProgress = vi.fn<(progress: UploadProgress) => void>()
+    await resource.create(new FormData(), { onUploadProgress })
+    expect(transport.calls[0]?.onUploadProgress).toBe(onUploadProgress)
   })
 
   test('create, update, replace and delete use the right methods', async () => {
