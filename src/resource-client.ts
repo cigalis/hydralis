@@ -191,8 +191,14 @@ export class ResourceClient<R extends ResourceTypes, F extends Format = 'jsonld'
     for await (const page of this.pages(query, options)) yield* page.member
   }
 
-  /** `POST`. Pass a `FormData` (see `toFormData()`) for multipart operations; it skips the `write` schema. */
-  async create(body: WriteOf<R> | FormData, options?: CallOptions): Promise<ItemIn<F, ItemOf<R>>> {
+  /**
+   * `POST`. Pass a `FormData` (see `toFormData()`) for multipart operations; it skips the `write`
+   * schema. `onUploadProgress` is called by transports that report progress (axios, ky).
+   */
+  async create(
+    body: WriteOf<R> | FormData,
+    options?: CallOptions & Pick<RequestOptions, 'onUploadProgress'>,
+  ): Promise<ItemIn<F, ItemOf<R>>> {
     this.#assert('create')
     const payload =
       body instanceof FormData
