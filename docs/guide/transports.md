@@ -1,3 +1,7 @@
+---
+description: 'Send Hydralis requests with fetch, axios, ky or ofetch, keep your HTTP configuration, or write your own transport.'
+---
+
 # Transports
 
 A transport sends one HTTP request. Hydralis uses `fetch` by default; you can

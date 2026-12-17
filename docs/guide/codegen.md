@@ -1,3 +1,7 @@
+---
+description: 'Generate TypeScript types and resource definitions from an API Platform OpenAPI and Hydra documentation with hydralis generate.'
+---
+
 # Code generation
 
 `hydralis generate` writes the types and [resource definitions](./types#resources)

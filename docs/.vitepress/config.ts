@@ -1,23 +1,20 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
+
+const siteUrl = 'https://cigalis.github.io/hydralis/'
 
 export default defineConfig({
+  lang: 'en-US',
   title: 'Hydralis',
   description: 'Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs',
   base: '/hydralis/',
   cleanUrls: true,
+  lastUpdated: true,
+  sitemap: { hostname: siteUrl },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hydralis/favicon.svg' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Hydralis' }],
-    ['meta', { property: 'og:title', content: 'Hydralis, a typed client for API Platform' }],
-    [
-      'meta',
-      {
-        property: 'og:description',
-        content: 'Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs',
-      },
-    ],
-    ['meta', { property: 'og:image', content: 'https://cigalis.github.io/hydralis/og.png' }],
+    ['meta', { property: 'og:image', content: `${siteUrl}og.png` }],
     ['meta', { property: 'og:image:width', content: '1280' }],
     ['meta', { property: 'og:image:height', content: '640' }],
     ['meta', { property: 'og:image:alt', content: 'Hydralis, a typed client for API Platform' }],
@@ -32,6 +29,33 @@ export default defineConfig({
       },
     ],
   ],
+  transformHead({ pageData, title, description }) {
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const url = siteUrl + path
+    const head: HeadConfig[] = [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+    ]
+    if (path === '') {
+      head.push([
+        'script',
+        { type: 'application/ld+json' },
+        JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareSourceCode',
+          name: 'Hydralis',
+          description,
+          url,
+          codeRepository: 'https://github.com/cigalis/hydralis',
+          programmingLanguage: 'TypeScript',
+          license: 'https://www.apache.org/licenses/LICENSE-2.0',
+        }),
+      ])
+    }
+    return head
+  },
   themeConfig: {
     logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: '' },
     // The wordmark next to the logo is lowercase; prose keeps "Hydralis".
