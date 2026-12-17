@@ -9,6 +9,7 @@
     "rest",
     "typescript"
   ],
+  "homepage": "https://hydralis.cigalis.fr/",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

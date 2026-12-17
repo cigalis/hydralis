@@ -20,7 +20,7 @@ Exact signatures live in the installed types: `node_modules/@cigalis/hydralis/di
      --out src/api.gen.ts
    ```
 
-   Both flags also take a file (`bin/console api:openapi:export`). Commit the output and regenerate it when the API changes; the file is never edited by hand. Hand-written resources follow the shape in [Items, collections and resources](https://cigalis.github.io/hydralis/guide/types#resources), with an `operations` type matching what the API really exposes, and `path`/`itemPath` including any route prefix (`/api/books`).
+   Both flags also take a file (`bin/console api:openapi:export`). Commit the output and regenerate it when the API changes; the file is never edited by hand. Hand-written resources follow the shape in [Items, collections and resources](https://hydralis.cigalis.fr/guide/types#resources), with an `operations` type matching what the API really exposes, and `path`/`itemPath` including any route prefix (`/api/books`).
 
 2. **Create one client** and share it:
 
@@ -64,17 +64,17 @@ The setup is done when the generated file compiles, and a `get` or `list` call t
 
 ## Where the details are
 
-| Task                                                  | Page                                                                              |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Client options, retries, timeouts, `skipInterceptors` | [Client](https://cigalis.github.io/hydralis/guide/client)                         |
-| `Item`, `Iri`, `Ref`, `Collection`, `defineResource`  | [Types](https://cigalis.github.io/hydralis/guide/types)                           |
-| CRUD, query-string table, query builder               | [CRUD](https://cigalis.github.io/hydralis/guide/resources)                        |
-| Page, partial and cursor pagination, renamed params   | [Pagination](https://cigalis.github.io/hydralis/guide/pagination)                 |
-| Error classes and guards                              | [Errors](https://cigalis.github.io/hydralis/guide/errors)                         |
-| Runtime validation with Zod, Valibot, ArkType         | [Validation](https://cigalis.github.io/hydralis/guide/validation)                 |
-| Multipart and presigned uploads                       | [Uploads](https://cigalis.github.io/hydralis/guide/uploads)                       |
-| axios, ky, ofetch, custom transports                  | [Transports](https://cigalis.github.io/hydralis/guide/transports)                 |
-| Generated output and how types are built              | [Code generation](https://cigalis.github.io/hydralis/guide/codegen)               |
-| `resourceQueries`, query keys, mutations, infinite    | [TanStack Query](https://cigalis.github.io/hydralis/guide/tanstack)               |
-| `mockTransport`, `hydraItem`, `hydraCollection`       | [Testing](https://cigalis.github.io/hydralis/guide/testing)                       |
-| What API Platform 5 actually sends                    | [API Platform cheat sheet](https://cigalis.github.io/hydralis/guide/api-platform) |
+| Task                                                  | Page                                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| Client options, retries, timeouts, `skipInterceptors` | [Client](https://hydralis.cigalis.fr/guide/client)                         |
+| `Item`, `Iri`, `Ref`, `Collection`, `defineResource`  | [Types](https://hydralis.cigalis.fr/guide/types)                           |
+| CRUD, query-string table, query builder               | [CRUD](https://hydralis.cigalis.fr/guide/resources)                        |
+| Page, partial and cursor pagination, renamed params   | [Pagination](https://hydralis.cigalis.fr/guide/pagination)                 |
+| Error classes and guards                              | [Errors](https://hydralis.cigalis.fr/guide/errors)                         |
+| Runtime validation with Zod, Valibot, ArkType         | [Validation](https://hydralis.cigalis.fr/guide/validation)                 |
+| Multipart and presigned uploads                       | [Uploads](https://hydralis.cigalis.fr/guide/uploads)                       |
+| axios, ky, ofetch, custom transports                  | [Transports](https://hydralis.cigalis.fr/guide/transports)                 |
+| Generated output and how types are built              | [Code generation](https://hydralis.cigalis.fr/guide/codegen)               |
+| `resourceQueries`, query keys, mutations, infinite    | [TanStack Query](https://hydralis.cigalis.fr/guide/tanstack)               |
+| `mockTransport`, `hydraItem`, `hydraCollection`       | [Testing](https://hydralis.cigalis.fr/guide/testing)                       |
+| What API Platform 5 actually sends                    | [API Platform cheat sheet](https://hydralis.cigalis.fr/guide/api-platform) |
