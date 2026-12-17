@@ -44,6 +44,7 @@ describe('content type', () => {
       body: '{}',
       headers: { 'content-type': 'text/csv' },
     })
+    expect(transport.calls[0]?.body).toBe('{"a":1}')
     expect(transport.calls[0]?.headers.get('content-type')).toBe('application/merge-patch+json')
     expect(transport.calls[1]?.headers.get('content-type')).toBe('text/csv')
   })
