@@ -5,7 +5,37 @@ export default defineConfig({
   description: 'Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs',
   base: '/hydralis/',
   cleanUrls: true,
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hydralis/favicon.svg' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Hydralis' }],
+    ['meta', { property: 'og:title', content: 'Hydralis, a typed client for API Platform' }],
+    [
+      'meta',
+      {
+        property: 'og:description',
+        content: 'Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs',
+      },
+    ],
+    ['meta', { property: 'og:image', content: 'https://cigalis.github.io/hydralis/og.png' }],
+    ['meta', { property: 'og:image:width', content: '1280' }],
+    ['meta', { property: 'og:image:height', content: '640' }],
+    ['meta', { property: 'og:image:alt', content: 'Hydralis, a typed client for API Platform' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    [
+      'link',
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap',
+      },
+    ],
+  ],
   themeConfig: {
+    logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: '' },
+    // The wordmark next to the logo is lowercase; prose keeps "Hydralis".
+    siteTitle: 'hydralis',
     nav: [{ text: 'Guide', link: '/guide/getting-started' }],
     sidebar: [
       {

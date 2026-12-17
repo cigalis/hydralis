@@ -1,0 +1,58 @@
+/* Hydralis brand: API Platform cyan, ink and a light ground. */
+
+/*
+ * Local fallbacks sized to match the web fonts (measured against Arial Bold and
+ * Courier New), so text shows at once and barely moves when the fonts load.
+ */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 500 700;
+  size-adjust: 102%;
+  ascent-override: 96%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Cousine');
+  size-adjust: 100%;
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --vp-c-brand-1: #007a80;
+  --vp-c-brand-2: #00555a;
+  --vp-c-brand-3: #007a80;
+  --vp-c-brand-soft: rgba(0, 153, 161, 0.14);
+  --vp-home-hero-name-color: #0099a1;
+  --vp-font-family-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
+  --hydralis-font-display: 'Space Grotesk', 'Space Grotesk Fallback', var(--vp-font-family-base);
+}
+
+.dark {
+  --vp-c-brand-1: #5cc8cc;
+  --vp-c-brand-2: #8adcdf;
+  --vp-c-brand-3: #007a80;
+  --vp-c-brand-soft: rgba(92, 200, 204, 0.16);
+  --vp-home-hero-name-color: #5cc8cc;
+}
+
+.VPHero .name,
+.VPHero .text,
+.VPNavBarTitle .title,
+.VPFeature .title,
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--hydralis-font-display);
+  letter-spacing: -0.02em;
+}
+
+.VPNavBarTitle .title {
+  font-weight: 600;
+}

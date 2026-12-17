@@ -4,6 +4,10 @@ hero:
   name: Hydralis
   text: A typed client for API Platform
   tagline: JSON-LD and Hydra, items and collections, pagination and filters. Works with any framework and any HTTP library.
+  image:
+    light: /hydralis.svg
+    dark: /hydralis-dark.svg
+    alt: Hydralis logo
   actions:
     - theme: brand
       text: Get started
