@@ -5,6 +5,8 @@
   "sortImports": true,
   "ignorePatterns": [
     "pnpm-lock.yaml",
+    "CHANGELOG.md",
+    ".release-please-manifest.json",
     "tests/fixtures/**",
     "tests/api/composer.json",
     "tests/api/config/**"
