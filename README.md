@@ -11,7 +11,7 @@ JSON-LD/Hydra APIs.
 
 ## Documentation
 
-https://cigalis.github.io/hydralis/
+https://hydralis.cigalis.fr/
 
 ## Agent skill
 

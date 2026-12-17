@@ -1,3 +1,7 @@
+---
+description: 'Use Hydralis with TanStack Query: query keys, query and mutation options, and infinite queries for API Platform resources.'
+---
+
 # TanStack Query
 
 `@cigalis/hydralis/tanstack` builds TanStack Query options for a resource. It

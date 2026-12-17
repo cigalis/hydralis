@@ -1,3 +1,7 @@
+---
+description: 'Page and cursor pagination over Hydra collections with Hydralis: one page, every page, renamed parameters and plain JSON.'
+---
+
 # Pagination
 
 ## One page

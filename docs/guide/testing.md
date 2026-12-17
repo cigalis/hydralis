@@ -1,3 +1,7 @@
+---
+description: 'Test code that calls an API Platform API: an in-memory mock transport and builders for JSON-LD/Hydra payloads.'
+---
+
 # Testing
 
 `@cigalis/hydralis/testing` replaces the network with an in-memory transport and

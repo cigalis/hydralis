@@ -1,3 +1,7 @@
+---
+description: 'Typed Item, Iri and Collection for API Platform JSON-LD/Hydra payloads, and resource definitions that tie them together.'
+---
+
 # Items, collections and resources
 
 ## Items and IRIs

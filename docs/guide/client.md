@@ -1,3 +1,7 @@
+---
+description: 'Configure the Hydralis client: base URL, request interceptors, authentication, retries, timeouts and the HTTP transport.'
+---
+
 # Client
 
 ```ts

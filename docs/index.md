@@ -1,9 +1,16 @@
 ---
 layout: home
+title: Hydralis
+titleTemplate: Typed TypeScript client for API Platform
+description: 'Hydralis is a typed TypeScript client for API Platform JSON-LD/Hydra APIs: items, collections, pagination, filters and errors, with any framework.'
 hero:
   name: Hydralis
   text: A typed client for API Platform
   tagline: JSON-LD and Hydra, items and collections, pagination and filters. Works with any framework and any HTTP library.
+  image:
+    light: /hydralis.svg
+    dark: /hydralis-dark.svg
+    alt: Hydralis logo
   actions:
     - theme: brand
       text: Get started

@@ -14,6 +14,10 @@ This is an open-source project. Everything written in the repository is in
 **English**: code, comments, README, docs, commit messages, PR titles and
 descriptions, issues, changelog.
 
+In prose, the library's name is **Hydralis**, capitalized. Lowercase
+`hydralis` is only for the logo wordmark and for code (`@cigalis/hydralis`,
+the `hydralis` CLI).
+
 ## Agent instructions
 
 - Agent rules live in this file, `AGENTS.md`.

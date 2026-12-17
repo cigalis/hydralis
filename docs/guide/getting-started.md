@@ -1,3 +1,7 @@
+---
+description: 'Install Hydralis, create a client and make your first typed request to an API Platform JSON-LD/Hydra API in TypeScript.'
+---
+
 # Getting started
 
 ## Requirements

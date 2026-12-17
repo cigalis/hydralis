@@ -1,3 +1,7 @@
+---
+description: 'API Platform 5 cheat sheet: the JSON-LD, Hydra, pagination, filter and error formats Hydralis relies on, checked against the source.'
+---
+
 # API Platform 5 cheat sheet
 
 What Hydralis relies on, checked against API Platform core v5.0.14 source and tests.

@@ -1,3 +1,7 @@
+---
+description: 'Validate API Platform payloads at runtime with Hydralis and any Standard Schema library: Zod, Valibot or ArkType.'
+---
+
 # Validation
 
 Hydralis trusts the API by default. To check payloads at runtime, give a

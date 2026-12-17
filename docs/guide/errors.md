@@ -1,3 +1,7 @@
+---
+description: 'Typed errors in Hydralis: RFC 7807 problem details, API Platform validation violations and type guards to handle them.'
+---
+
 # Errors
 
 Every error Hydralis throws extends `HydralisError`.

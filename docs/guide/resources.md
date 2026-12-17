@@ -1,3 +1,7 @@
+---
+description: 'Typed CRUD on API Platform resources with Hydralis: list, get, create, merge-patch update and delete, with query parameters.'
+---
+
 # CRUD
 
 `client.resource(definition)` returns typed operations for one

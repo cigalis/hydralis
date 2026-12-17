@@ -1,3 +1,7 @@
+---
+description: 'Upload files to API Platform with Hydralis: multipart forms for VichUploader, presigned uploads to S3, Garage or R2, and progress.'
+---
+
 # Uploads
 
 ## Multipart (VichUploader)
