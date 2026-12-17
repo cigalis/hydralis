@@ -1,6 +1,6 @@
 {
   "name": "@cigalis/hydralis",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic TypeScript client for API Platform JSON-LD/Hydra APIs",
   "keywords": [
     "api-platform",

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/cigalis/hydralis/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+
+### Documentation
+
+* add the brand identity, seo and custom domain to the documentation ([#31](https://github.com/cigalis/hydralis/issues/31)) ([babdef0](https://github.com/cigalis/hydralis/commit/babdef0c45bfce610568a2fb02a3f2b97569eeb0))
+* expand the landing page with examples and integrations ([#33](https://github.com/cigalis/hydralis/issues/33)) ([f1c146e](https://github.com/cigalis/hydralis/commit/f1c146e288d344bdf2e286a1ad9ac4353137e13f))
+
 ## 0.1.0 (2026-12-17)
 
 
