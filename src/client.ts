@@ -63,7 +63,10 @@ export interface RequestOptions {
   /** An IRI, a path (`/books`) or an absolute URL. */
   url: string
   query?: string | URLSearchParams | undefined
-  /** Serialized as JSON unless it is a `FormData`, a `Blob` or a string. */
+  /**
+   * Serialized as JSON, unless it is a string (already serialized JSON), a `FormData`, a `Blob`,
+   * `URLSearchParams`, an `ArrayBuffer` or a typed array: those are sent as is.
+   */
   body?: unknown
   headers?: HeadersInit | undefined
   signal?: AbortSignal | undefined
@@ -183,7 +186,7 @@ export class Client<F extends Format = 'jsonld'> {
       throw new TypeError(`A ${method} request cannot have a body`)
     }
     let payload: RequestBody | undefined
-    if (body === undefined || isRawBody(body)) {
+    if (body === undefined || typeof body === 'string' || isRawBody(body)) {
       payload = body
     } else {
       payload = JSON.stringify(body)
