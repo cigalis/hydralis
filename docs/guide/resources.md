@@ -27,6 +27,7 @@ await books.delete(1)
 - An operation missing from the resource's runtime `operations` array throws
   before any request.
 - Every method takes a last `{ signal, timeout, retry, headers }` argument.
+  `create()` also takes `onUploadProgress`, for [uploads](./uploads#progress).
 
 ## Query parameters
 
