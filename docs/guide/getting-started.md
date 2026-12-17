@@ -16,3 +16,12 @@ grow with each release. See the [roadmap](https://github.com/cigalis/hydralis/bl
 ```sh
 pnpm add @cigalis/hydralis
 ```
+
+## Agent skill
+
+Coding agents (Claude Code, Codex, Cursor...) can learn Hydralis from its
+[skill](https://github.com/cigalis/hydralis/tree/main/skills/hydralis):
+
+```sh
+npx skills add cigalis/hydralis
+```
